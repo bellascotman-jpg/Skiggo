@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import WorkspaceDashboard from "@/components/workspace-dashboard";
+import { auth, isBetterAuthConfigured } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -9,14 +11,15 @@ export const metadata: Metadata = {
 };
 
 export default async function DashboardPage() {
-  const supabase = await createSupabaseServerClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) redirect("/auth/sign-in?next=%2Fdashboard");
+  if (!isBetterAuthConfigured()) redirect("/auth/sign-in");
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) redirect("/auth/sign-in?next=%2Fdashboard");
 
+  const supabase = await createSupabaseServerClient();
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("full_name,account_type")
-    .eq("id", user.id)
+    .eq("id", session.user.id)
     .maybeSingle();
 
   if (profileError || !profile) {
@@ -31,14 +34,14 @@ export default async function DashboardPage() {
   const { data: providerProfile } = await supabase
     .from("provider_profiles")
     .select("business_name,verification_status")
-    .eq("id", user.id)
+    .eq("id", session.user.id)
     .maybeSingle();
 
   return (
     <WorkspaceDashboard
-      userId={user.id}
-      email={user.email ?? ""}
-      fullName={profile.full_name ?? ""}
+      userId={session.user.id}
+      email={session.user.email}
+      fullName={profile.full_name ?? session.user.name ?? ""}
       initialAccountType={profile.account_type === "provider" ? "provider" : "customer"}
       providerProfile={providerProfile}
     />
