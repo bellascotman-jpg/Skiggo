@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2, LoaderCircle, ShieldCheck } from "lucide-react";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { authClient } from "@/lib/auth-client";
 
 type ProviderProfile = {
   business_name: string;
@@ -44,18 +45,18 @@ export default function ProviderOnboardingForm() {
         return;
       }
       const supabase = createSupabaseBrowserClient();
-      const { data: authData, error: authError } = await supabase.auth.getUser();
-      if (authError || !authData.user) {
+      const { data: sessionData, error: sessionError } = await authClient.getSession();
+      if (sessionError || !sessionData?.user) {
         router.replace("/auth/sign-in?next=%2Fprovider%2Fonboarding");
         return;
       }
       if (!active) return;
-      setUserId(authData.user.id);
+      setUserId(sessionData.user.id);
 
       const { data: account, error: accountError } = await supabase
         .from("profiles")
         .select("account_type")
-        .eq("id", authData.user.id)
+        .eq("id", sessionData.user.id)
         .maybeSingle();
       if (!active) return;
       if (accountError) {
@@ -72,7 +73,7 @@ export default function ProviderOnboardingForm() {
       const { data: existing, error: providerError } = await supabase
         .from("provider_profiles")
         .select("business_name,bio,years_experience,service_area_text,accepts_requests,verification_status")
-        .eq("id", authData.user.id)
+        .eq("id", sessionData.user.id)
         .maybeSingle();
       if (!active) return;
       if (providerError) {
