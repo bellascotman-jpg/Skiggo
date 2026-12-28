@@ -9,10 +9,12 @@ import { compare, hash } from "bcryptjs";
 
 const productionOrigin = "https://skiggo.vercel.app";
 const baseURL = process.env.BETTER_AUTH_URL || productionOrigin;
-const databaseUrl = process.env.DATABASE_URL || "postgresql://unconfigured:unconfigured@127.0.0.1:5432/unconfigured";
+// Supabase's Vercel integration already provides POSTGRES_URL in Production.
+ // Prefer an explicitly configured DATABASE_URL, then the managed pooler URL.
+const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL || "postgresql://unconfigured:unconfigured@127.0.0.1:5432/unconfigured";
 
 export const isBetterAuthConfigured = () => Boolean(
-  process.env.DATABASE_URL && process.env.BETTER_AUTH_SECRET
+  (process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL) && process.env.BETTER_AUTH_SECRET
 );
 
 const pool = new Pool({
