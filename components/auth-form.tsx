@@ -79,6 +79,27 @@ export default function AuthForm({ mode, initialAccountType = "customer", initia
     }
   }
 
+  async function resendConfirmation() {
+    setError("");
+    setMessage("");
+    setBusy(true);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error: resendError } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=%2Fdashboard` },
+      });
+      if (resendError) throw resendError;
+      setMessage("A fresh confirmation link has been sent. Check your inbox and spam folder.");
+      setCanResendConfirmation(false);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "We couldn’t resend the confirmation email.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <main style={{ minHeight: "100vh", display: "grid", gridTemplateRows: "auto 1fr", background: "radial-gradient(ellipse at 85% 8%, #d9f5e5 0%, transparent 38%), #f8fbf8" }}>
       <header style={{ padding: "20px 0" }}>
