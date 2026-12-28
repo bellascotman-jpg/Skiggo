@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2, LockKeyhole, Mail, UserRound } from "lucide-react";
-import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { authClient } from "@/lib/auth-client";
 
 type AuthFormProps = {
   mode: "sign-in" | "sign-up";
@@ -15,7 +15,7 @@ type AuthFormProps = {
 export default function AuthForm({ mode, initialAccountType = "customer", initialError = "" }: AuthFormProps) {
   const router = useRouter();
   const isSignUp = mode === "sign-up";
-  const configured = isSupabaseConfigured();
+  const configured = process.env.NEXT_PUBLIC_BETTER_AUTH_READY === "true";
   const [fullName, setFullName] = useState("");
   const [accountType, setAccountType] = useState<"customer" | "provider">(initialAccountType);
   const [email, setEmail] = useState("");
@@ -23,78 +23,49 @@ export default function AuthForm({ mode, initialAccountType = "customer", initia
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(initialError);
-  const [canResendConfirmation, setCanResendConfirmation] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
     setError("");
-    setCanResendConfirmation(false);
     if (!configured) {
-      setError("Account access is not connected yet. Skiggo needs its dedicated Supabase project URL and publishable key before authentication can work.");
+      setError("Skiggo's new account service is being connected. Please try again after setup is complete.");
       return;
     }
-
     setBusy(true);
     try {
-      const supabase = createSupabaseBrowserClient();
+      const cleanEmail = email.trim().toLowerCase();
       if (isSignUp) {
-        const { data, error: signUpError } = await supabase.auth.signUp({
-          email,
+        const payload = {
+          name: fullName.trim(),
+          email: cleanEmail,
           password,
-          options: {
-            data: { full_name: fullName.trim(), account_type: accountType },
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=%2Fdashboard`,
-          },
-        });
-        if (signUpError) throw signUpError;
-        if (data.session) {
-          setMessage("Your account is ready. Taking you to the next step…");
-          router.replace("/dashboard");
-          router.refresh();
-        } else {
-          setMessage("Your account has been created. Check your inbox for the confirmation link. After confirming your email, you will be taken to your Skiggo dashboard.");
-        }
+          callbackURL: "/dashboard",
+          accountType,
+        };
+        const { error: signUpError } = await authClient.signUp.email(
+          payload as Parameters<typeof authClient.signUp.email>[0],
+        );
+        if (signUpError) throw new Error(signUpError.message || "We couldn't create your account.");
+        setMessage("Your Skiggo account is ready. Opening your workspace…");
       } else {
-        const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (signInError) {
-          if (signInError.message.toLowerCase().includes("email not confirmed")) setCanResendConfirmation(true);
-          throw signInError;
-        }
-        setMessage("You’re signed in. Opening your Skiggo workspace…");
-        router.replace("/dashboard");
-        router.refresh();
+        const { error: signInError } = await authClient.signIn.email({
+          email: cleanEmail,
+          password,
+          callbackURL: "/dashboard",
+        });
+        if (signInError) throw new Error(signInError.message || "We couldn't sign you in.");
+        setMessage("You're signed in. Opening your Skiggo workspace…");
       }
+      router.replace("/dashboard");
+      router.refresh();
     } catch (caught) {
       const detail = caught instanceof Error ? caught.message : "";
-      setError(/failed to fetch|network|fetch failed/i.test(detail)
-        ? "Skiggo couldn’t reach the account service. Check your connection and try again."
-        : /email not confirmed/i.test(detail)
-          ? "Your email address has not been confirmed yet. Open the confirmation email we sent you, or resend the link below."
-          : /invalid login credentials/i.test(detail)
-            ? "That email and password combination was not recognised. Check both details or create an account."
-            : detail || "We couldn’t complete that request. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function resendConfirmation() {
-    setError("");
-    setMessage("");
-    setBusy(true);
-    try {
-      const supabase = createSupabaseBrowserClient();
-      const { error: resendError } = await supabase.auth.resend({
-        type: "signup",
-        email: email.trim(),
-        options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=%2Fdashboard` },
-      });
-      if (resendError) throw resendError;
-      setMessage("A fresh confirmation link has been sent. Check your inbox and spam folder.");
-      setCanResendConfirmation(false);
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "We couldn’t resend the confirmation email.");
+      setError(/invalid|credential|password/i.test(detail)
+        ? "That email and password combination wasn't recognised. Check your details and try again."
+        : /already exists|already registered|duplicate/i.test(detail)
+          ? "An account already exists with this email. Sign in instead."
+          : detail || "We couldn't complete that request. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -115,11 +86,11 @@ export default function AuthForm({ mode, initialAccountType = "customer", initia
           <Link href="/" style={{ display: "inline-flex", alignItems: "center", gap: 7, color: "var(--muted)", fontSize: 13, marginBottom: 26 }}><ArrowLeft size={15} /> Back to Skiggo</Link>
           <div className="eyebrow">{isSignUp ? "Join Skiggo" : "Welcome back"}</div>
           <h1 style={{ fontSize: "clamp(2rem,5vw,2.65rem)", letterSpacing: "-.055em", lineHeight: 1.08, margin: "10px 0 12px" }}>{isSignUp ? "Let’s get things done." : "Good to have you back."}</h1>
-          <p className="muted" style={{ lineHeight: 1.7, margin: "0 0 25px" }}>{isSignUp ? "Create your account to get started as a customer or service professional." : "Sign in to continue to your Skiggo account."}</p>
+          <p className="muted" style={{ lineHeight: 1.7, margin: "0 0 25px" }}>{isSignUp ? "Create your account as a customer or service professional." : "Sign in to continue to your Skiggo account."}</p>
 
           {!configured && (
             <div role="status" style={{ padding: 13, borderRadius: 12, background: "#fff7e7", border: "1px solid #f2d7a1", color: "#77520a", fontSize: 13, lineHeight: 1.6, marginBottom: 18 }}>
-              Authentication setup is pending. This form is ready to connect, but it will not pretend to create or sign in accounts until the dedicated Skiggo Supabase credentials are configured.
+              The new Skiggo authentication service is being configured. Your existing account data is being preserved.
             </div>
           )}
 
@@ -148,7 +119,6 @@ export default function AuthForm({ mode, initialAccountType = "customer", initia
             </label>
 
             {error && <p role="alert" style={{ margin: 0, padding: 12, borderRadius: 10, background: "#fff0ef", color: "#a12620", fontSize: 13, lineHeight: 1.6 }}>{error}</p>}
-            {canResendConfirmation && <button type="button" onClick={() => void resendConfirmation()} disabled={busy || !email.trim()} className="btn btn-outline" style={{ width: "100%" }}>Resend confirmation email</button>}
             {message && <p role="status" style={{ margin: 0, padding: 12, borderRadius: 10, background: "#edf9f0", color: "#17603f", fontSize: 13, lineHeight: 1.6, display: "flex", gap: 8, alignItems: "start" }}><CheckCircle2 size={17} style={{ flexShrink: 0, marginTop: 1 }} />{message}</p>}
 
             <button className="btn btn-primary" type="submit" disabled={busy || !configured} style={{ width: "100%", marginTop: 3, opacity: busy || !configured ? .65 : 1 }}>
