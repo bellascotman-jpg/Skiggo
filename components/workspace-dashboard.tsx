@@ -118,7 +118,7 @@ export default function WorkspaceDashboard({ userId, email, fullName, initialAcc
         )}
 
         <div style={{ marginTop: 24, padding: 18, border: "1px solid var(--line)", borderRadius: 15, background: "#fff", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 15, flexWrap: "wrap" }}>
-          <div><strong style={{ fontSize: 14 }}>One Skiggo account. Two ways to use it.</strong><p className="muted" style={{ fontSize: 12, lineHeight: 1.6, margin: "5px 0 0" }}>Switch between customer and professional mode at any time. Professional verification is still required before you can publish services or quote on jobs.</p></div>
+          <div><strong style={{ fontSize: 14 }}>One Skiggo account. Customer and seller modes in one account.</strong><p className="muted" style={{ fontSize: 12, lineHeight: 1.6, margin: "5px 0 0" }}>Switch between customer and professional mode at any time. Professional verification is still required before you can publish services or quote on jobs.</p></div>
           <Link href="/" style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--brand)", fontSize: 13, fontWeight: 800 }}>Visit Skiggo <ArrowRight size={15}/></Link>
         </div>
       </section>
