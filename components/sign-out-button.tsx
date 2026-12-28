@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { authClient } from "@/lib/auth-client";
 
 export default function SignOutButton() {
   const router = useRouter();
@@ -14,9 +14,9 @@ export default function SignOutButton() {
     setBusy(true);
     setError("");
     try {
-      const { error: signOutError } = await createSupabaseBrowserClient().auth.signOut();
-      if (signOutError) throw signOutError;
-      router.push("/");
+      const { error: signOutError } = await authClient.signOut();
+      if (signOutError) throw new Error(signOutError.message || "Sign out failed");
+      router.replace("/");
       router.refresh();
     } catch {
       setError("Couldn’t sign out. Please try again.");

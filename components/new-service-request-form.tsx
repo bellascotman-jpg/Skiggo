@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { authClient } from "@/lib/auth-client";
 
 type Category = { id: string; name: string };
 
@@ -34,14 +35,14 @@ export default function NewServiceRequestForm() {
         return;
       }
       const supabase = createSupabaseBrowserClient();
-      const { data: authData } = await supabase.auth.getUser();
-      if (!authData.user) {
+      const { data: sessionData, error: sessionError } = await authClient.getSession();
+      if (sessionError || !sessionData?.user) {
         router.replace("/auth/sign-in?next=%2Frequests%2Fnew");
         return;
       }
       if (!active) return;
-      setUserId(authData.user.id);
-      const { data: account, error: accountError } = await supabase.from("profiles").select("account_type").eq("id", authData.user.id).maybeSingle();
+      setUserId(sessionData.user.id);
+      const { data: account, error: accountError } = await supabase.from("profiles").select("account_type").eq("id", sessionData.user.id).maybeSingle();
       if (!active) return;
       if (accountError || account?.account_type !== "customer") {
         setError("Job requests are available to customer accounts. Sign in or register as a customer to post a job.");

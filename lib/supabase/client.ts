@@ -1,4 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr";
+import { authClient } from "@/lib/auth-client";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 
 export function isSupabaseConfigured() {
@@ -6,8 +7,15 @@ export function isSupabaseConfigured() {
 }
 
 export function createSupabaseBrowserClient() {
-  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
-    throw new Error("Supabase is not configured. Add the public project URL and publishable key to the deployment environment.");
+  if (!isSupabaseConfigured()) {
+    throw new Error("Skiggo's data service is not configured.");
   }
-  return createBrowserClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  return createBrowserClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    accessToken: async () => {
+      const { data, error } = await authClient.token();
+      if (error) return null;
+      return data?.token ?? null;
+    },
+  });
 }

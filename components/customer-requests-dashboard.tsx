@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2, ClipboardList, LoaderCircle, MessageSquareQuote } from "lucide-react";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { authClient } from "@/lib/auth-client";
 import SignOutButton from "@/components/sign-out-button";
 
 type Quote = {
@@ -52,12 +53,12 @@ export default function CustomerRequestsDashboard() {
       return;
     }
     const supabase = createSupabaseBrowserClient();
-    const { data: authData } = await supabase.auth.getUser();
-    if (!authData.user) {
+    const { data: sessionData, error: sessionError } = await authClient.getSession();
+    if (sessionError || !sessionData?.user) {
       router.replace("/auth/sign-in?next=%2Frequests");
       return;
     }
-    const { data: account, error: accountError } = await supabase.from("profiles").select("account_type").eq("id", authData.user.id).maybeSingle();
+    const { data: account, error: accountError } = await supabase.from("profiles").select("account_type").eq("id", sessionData.user.id).maybeSingle();
     if (accountError || account?.account_type !== "customer") {
       setError("This workspace is for customer accounts. Sign in as a customer to view your requests.");
       setLoading(false);
@@ -66,7 +67,7 @@ export default function CustomerRequestsDashboard() {
     const { data, error: queryError } = await supabase
       .from("service_requests")
       .select("id,title,description,location_area,budget_min_minor,budget_max_minor,currency,status,created_at,desired_at,service_categories(name),service_quotes(id,amount_minor,currency,message,estimated_days,status,created_at,provider_profiles(business_name))")
-      .eq("customer_id", authData.user.id)
+      .eq("customer_id", sessionData.user.id)
       .order("created_at", { ascending: false });
     if (queryError) setError("We couldn’t load your requests. Please refresh and try again.");
     else setRequests((data ?? []) as unknown as Request[]);

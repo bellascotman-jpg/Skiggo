@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, BadgeCheck, CirclePlus, LoaderCircle, PauseCircle, PlayCircle, Wrench } from "lucide-react";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { authClient } from "@/lib/auth-client";
 import SignOutButton from "@/components/sign-out-button";
 
 type Category = { id: string; name: string; slug: string };
@@ -48,13 +49,13 @@ export default function ProviderServicesManager() {
       return;
     }
     const supabase = createSupabaseBrowserClient();
-    const { data: authData } = await supabase.auth.getUser();
-    if (!authData.user) {
+    const { data: sessionData, error: sessionError } = await authClient.getSession();
+    if (sessionError || !sessionData?.user) {
       router.replace("/auth/sign-in?next=%2Fprovider%2Fservices");
       return;
     }
-    setUserId(authData.user.id);
-    const { data: account, error: accountError } = await supabase.from("profiles").select("account_type").eq("id", authData.user.id).maybeSingle();
+    setUserId(sessionData.user.id);
+    const { data: account, error: accountError } = await supabase.from("profiles").select("account_type").eq("id", sessionData.user.id).maybeSingle();
     if (accountError || account?.account_type !== "provider") {
       setError("This area is for accounts registered as service professionals.");
       setLoading(false);
@@ -62,9 +63,9 @@ export default function ProviderServicesManager() {
     }
 
     const [providerResult, categoryResult, listingResult] = await Promise.all([
-      supabase.from("provider_profiles").select("verification_status").eq("id", authData.user.id).maybeSingle(),
+      supabase.from("provider_profiles").select("verification_status").eq("id", sessionData.user.id).maybeSingle(),
       supabase.from("service_categories").select("id,name,slug").eq("is_active", true).order("sort_order"),
-      supabase.from("service_listings").select("id,title,description,pricing_type,price_minor,currency,delivery_mode,status,created_at,service_categories(name)").eq("provider_id", authData.user.id).order("created_at", { ascending: false }),
+      supabase.from("service_listings").select("id,title,description,pricing_type,price_minor,currency,delivery_mode,status,created_at,service_categories(name)").eq("provider_id", sessionData.user.id).order("created_at", { ascending: false }),
     ]);
     if (providerResult.error) setError("We couldn’t load your verification status.");
     else setProvider(providerResult.data as ProviderState | null);
