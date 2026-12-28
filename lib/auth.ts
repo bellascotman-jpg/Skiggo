@@ -1,0 +1,99 @@
+import "server-only";
+
+import { betterAuth } from "better-auth";
+import { nextCookies } from "better-auth/next-js";
+import { jwt } from "better-auth/plugins";
+import { PostgresDialect } from "kysely";
+import { Pool } from "pg";
+import { compare, hash } from "bcryptjs";
+
+const productionOrigin = "https://skiggo.vercel.app";
+const baseURL = process.env.BETTER_AUTH_URL || productionOrigin;
+const databaseUrl = process.env.DATABASE_URL || "postgresql://unconfigured:unconfigured@127.0.0.1:5432/unconfigured";
+
+export const isBetterAuthConfigured = () => Boolean(
+  process.env.DATABASE_URL && process.env.BETTER_AUTH_SECRET
+);
+
+const pool = new Pool({
+  connectionString: databaseUrl,
+  max: 1,
+  idleTimeoutMillis: 10_000,
+  connectionTimeoutMillis: 5_000,
+});
+
+export const auth = betterAuth({
+  appName: "Skiggo",
+  baseURL,
+  secret: process.env.BETTER_AUTH_SECRET || "development-only-secret-change-before-deploy-0000000000000000",
+  database: {
+    dialect: new PostgresDialect({ pool }),
+    type: "postgres",
+    schemaName: "better_auth",
+  },
+  trustedOrigins: [
+    productionOrigin,
+    "https://*.vercel.app",
+  ],
+  emailAndPassword: {
+    enabled: true,
+    requireEmailVerification: false,
+    password: {
+      // Supabase Auth stored bcrypt hashes. Keeping bcrypt verification lets
+      // existing confirmed members sign in without resetting their passwords.
+      hash: (password) => hash(password, 12),
+      verify: ({ password, hash: passwordHash }) => compare(password, passwordHash),
+    },
+  },
+  user: {
+    additionalFields: {
+      accountType: {
+        type: "string",
+        required: false,
+        defaultValue: "customer",
+        input: true,
+      },
+    },
+  },
+  advanced: {
+    database: {
+      generateId: () => crypto.randomUUID(),
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          const accountType = user.accountType === "provider" ? "provider" : "customer";
+          await pool.query(
+            `insert into public.profiles (id, full_name, account_type)
+             values ($1::uuid, $2, $3)
+             on conflict (id) do update
+             set full_name = excluded.full_name,
+                 account_type = excluded.account_type,
+                 updated_at = now()`,
+            [user.id, user.name, accountType],
+          );
+        },
+      },
+    },
+  },
+  plugins: [
+    jwt({
+      jwks: {
+        keyPairConfig: { alg: "ES256" },
+      },
+      jwt: {
+        issuer: productionOrigin,
+        audience: productionOrigin,
+        definePayload: ({ user }) => ({
+          role: "authenticated",
+          account_type: user.accountType === "provider" ? "provider" : "customer",
+        }),
+      },
+    }),
+    nextCookies(),
+  ],
+});
+
+export { pool as authDatabasePool };
