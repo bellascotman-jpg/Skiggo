@@ -25,7 +25,7 @@ const pool = new Pool({
 export const auth = betterAuth({
   appName: "Skiggo",
   baseURL,
-  secret: process.env.BETTER_AUTH_SECRET || "development-only-secret-change-before-deploy-0000000000000000",
+  secret: process.env.BETTER_AUTH_SECRET || `${crypto.randomUUID()}${crypto.randomUUID()}`,
   database: {
     dialect: new PostgresDialect({ pool }),
     type: "postgres",
