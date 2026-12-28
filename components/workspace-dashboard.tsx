@@ -77,7 +77,7 @@ export default function WorkspaceDashboard({ userId, email, fullName, initialAcc
               <UserRound size={16}/> Customer
             </button>
             <button type="button" onClick={() => void switchAccountType("provider")} disabled={switching} aria-pressed={accountType === "provider"} style={{ display: "inline-flex", alignItems: "center", gap: 7, border: 0, borderRadius: 9, padding: "11px 14px", background: accountType === "provider" ? "#fff" : "transparent", color: accountType === "provider" ? "var(--ink)" : "var(--muted)", boxShadow: accountType === "provider" ? "0 2px 8px #173b2410" : "none", fontWeight: 800, cursor: switching ? "wait" : "pointer" }}>
-              <BriefcaseBusiness size={16}/> Professional
+              <BriefcaseBusiness size={16}/> Seller / Professional
             </button>
             {switching && <LoaderCircle size={16} className="muted"/>}
           </div>
