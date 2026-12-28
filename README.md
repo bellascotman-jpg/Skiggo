@@ -1,37 +1,43 @@
 # Skiggo
 
-**Get It Done.** Skiggo is a Nigeria-first, location-aware services marketplace that helps customers find service professionals, describe a job, receive quotes, and choose who gets it done.
+**Move. Send. Get it done.**
 
-> **Status:** Active development. The Supabase marketplace foundation is connected. This repository is under active implementation; do not treat Skiggo as production-ready until automated checks pass and the remaining critical workflows are complete.
+Skiggo is a Nigeria-first, Onitsha-first local-services marketplace connecting customers with service professionals. The initial product focuses on skilled-service discovery, job requests, provider onboarding and quotations. Mobility and dispatch are planned rollouts; bus booking is not part of the current release.
 
-## What is implemented
+## Current implementation
 
-- Customer and service-provider sign-up/sign-in using Supabase Auth.
-- Provider onboarding with business profile, service area, experience, and request preferences.
-- Service listing management with draft/publish controls.
-- Public service discovery backed by real published listings from verified providers.
-- Customer service requests with category, job details, general area, optional NGN budget, service mode, and desired time.
-- Provider request board and quote submission/withdrawal.
-- Customer quote review, acceptance, and decline.
-- Atomic quote acceptance: the chosen quote awards the request and competing pending quotes are declined.
-- PostgreSQL Row Level Security policies and versioned database migrations.
-- Seeded service categories and honest empty states when no published listings are available.
+- Customer and professional account registration and sign-in powered by Better Auth.
+- Shared member dashboard with Customer and Seller / Professional modes.
+- Professional onboarding, service listing management and customer-request workflows.
+- Customer service requests and quote review.
+- Public service discovery backed by published listings; honest empty states when no providers have published services.
+- PostgreSQL Row Level Security for marketplace data, with Supabase Postgres retained as the data platform.
+- No seeded demo users, fake bookings, fake earnings, fake reviews or simulated admin activity.
 
 ## Technology
 
 - **Application:** Next.js App Router, React, TypeScript
 - **Styling:** Tailwind CSS
-- **Database and authentication:** Supabase PostgreSQL and Supabase Auth
-- **Hosting and preview:** Railway
-- **Quality:** ESLint, TypeScript, Vitest, GitHub Actions
+- **Authentication:** Better Auth (email/password, sessions and JWT)
+- **Database and data API:** Supabase PostgreSQL and Supabase Data API / RLS
+- **Hosting:** Vercel
+- **Quality:** ESLint, TypeScript, Vitest and GitHub Actions
+
+## Authentication architecture
+
+Better Auth owns user credentials and sessions. The Better Auth identity store uses the existing Supabase PostgreSQL database. Existing UUID identities and bcrypt password hashes were copied into the Better Auth tables so confirmed existing members can retain their passwords.
+
+For marketplace data access, the application uses Better Auth JWTs with Supabase's third-party JWT verification. Supabase Auth email/password sign-in is no longer used by the application. Supabase remains responsible for PostgreSQL, the Data API and Row Level Security.
+
+The production issuer is configured as `https://skiggo.vercel.app`. Supabase must trust this issuer as a Custom OIDC third-party provider before the public Better Auth-ready flag is enabled. Complete live sign-up, sign-in, sign-out, profile creation and RLS smoke tests before describing authentication as operational.
 
 ## Repository layout
 
 - `app/` — routes and page-level experiences
-- `components/` — marketplace forms and dashboards
-- `lib/` — Supabase configuration and marketplace data helpers
+- `components/` — authentication, member workspace and marketplace UI
+- `lib/` — Better Auth, Supabase clients and marketplace data helpers
 - `supabase/migrations/` — versioned database schema and security changes
-- `docs/` — setup and development notes
+- `docs/` — setup, rollout and development notes
 - `.github/workflows/quality.yml` — automated quality checks
 
 ## Run locally
@@ -42,11 +48,7 @@ Requirements: Node.js 20+ and npm.
    ```bash
    npm install
    ```
-2. Copy `.env.example` to `.env.local` and set:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
-   ```
+2. Configure the required environment variables in `.env.local`. Never commit secrets.
 3. Start the development server:
    ```bash
    npm run dev
@@ -59,18 +61,15 @@ Requirements: Node.js 20+ and npm.
    npm run build
    ```
 
-The project currently has public Supabase configuration defaults for the dedicated Skiggo project. Environment variables can override them. Never put a Supabase service-role key in browser code, a `NEXT_PUBLIC_*` variable, or a committed file.
+Localhost is intentionally not included in the production Better Auth trusted-origin configuration. Do not weaken production origins to enable local development.
 
-## Supabase and security
+## Security and operational notes
 
-Tracked SQL migrations are in `supabase/migrations/`. They create profiles, service categories, provider profiles, service listings, service requests, and service quotes with Row Level Security and restricted status transitions.
-
-Add the Railway deployment URL and any preview URL used for testing to the Supabase Auth Site URL / allowed redirect URLs as appropriate. Keep service-role credentials out of client-side code.
+- Never expose `BETTER_AUTH_SECRET`, PostgreSQL connection strings, database passwords or Supabase service-role credentials to browser code.
+- Keep Row Level Security enabled on marketplace tables.
+- Provider verification remains a platform-controlled status; switching account mode does not grant verification.
+- Do not add fake operational metrics, reviews, providers or transaction records.
 
 ## Current limitations
 
-Admin verification UI, booking lifecycle, in-app messaging, payment processing, reviews, notifications, and full production end-to-end acceptance testing are not yet complete. Provider verification remains platform-controlled. These features must be implemented and tested before the marketplace is described as fully production-ready.
-
-## Development and deployment
-
-The Railway preview service is intended to deploy the active implementation branch for review. The production service should track the stable `main` branch after changes are reviewed and merged. GitHub Actions runs dependency security checks, linting, TypeScript, tests, and the production build; verify all checks before promoting a build to production.
+The product is still being completed and must not be represented as a fully operational transport or logistics marketplace. Admin verification workflows, booking lifecycle, in-app messaging, payments, reviews, notifications and full production end-to-end acceptance testing remain future work. Only real, implemented workflows should be presented as available.
