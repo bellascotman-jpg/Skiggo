@@ -28,7 +28,7 @@ export default function HomePage() {
           <nav className="site-nav" aria-label="Main navigation">
             <Link href="#services">Services</Link><Link href="#how-it-works">How it works</Link><Link href="#locations">Locations</Link><Link href="#providers">For providers</Link>
           </nav>
-          <div className="site-actions"><Link href="/auth/sign-in" className="header-signin">Sign in</Link><Link href="/prototype" className="header-cta">Explore prototype <ArrowRight size={15}/></Link></div>
+          <div className="site-actions"><Link href="/auth/sign-in" className="header-signin">Sign in</Link><Link href="/prototype" className="header-cta">Explore prototype <ArrowRight size={15}/></Link></div><details className="mobile-menu"><summary>Menu</summary><div className="mobile-menu-panel"><Link href="#services">Services</Link><Link href="#how-it-works">How it works</Link><Link href="#locations">Locations</Link><Link href="/services">Skilled professionals</Link><Link href="/prototype">Product prototype</Link><Link href="/auth/sign-in">Sign in</Link></div></details>
         </div>
       </header>
 
