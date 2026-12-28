@@ -9,9 +9,10 @@ import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabas
 type AuthFormProps = {
   mode: "sign-in" | "sign-up";
   initialAccountType?: "customer" | "provider";
+  initialError?: string;
 };
 
-export default function AuthForm({ mode, initialAccountType = "customer" }: AuthFormProps) {
+export default function AuthForm({ mode, initialAccountType = "customer", initialError = "" }: AuthFormProps) {
   const router = useRouter();
   const isSignUp = mode === "sign-up";
   const configured = isSupabaseConfigured();
@@ -21,7 +22,7 @@ export default function AuthForm({ mode, initialAccountType = "customer" }: Auth
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialError);
   const [canResendConfirmation, setCanResendConfirmation] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
