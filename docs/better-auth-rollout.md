@@ -12,7 +12,7 @@
 ## Required environment
 
 Set these in Vercel, not in Git:
-- `DATABASE_URL`: Supabase shared pooler, transaction-mode PostgreSQL connection string with SSL required.
+- `POSTGRES_URL`: existing server-side Supabase connection supplied by the Vercel Supabase integration in Production. The application now falls back to this automatically. `DATABASE_URL` may override it if a separate connection is intentionally configured.
 - `BETTER_AUTH_SECRET`: a strong secret generated for Skiggo (already created in the Vercel project).
 - `BETTER_AUTH_URL=https://skiggo.vercel.app` (already configured for Production and Preview).
 - `NEXT_PUBLIC_BETTER_AUTH_READY=true` only after database migration and OIDC verification are complete.
@@ -21,11 +21,10 @@ Never put the database password or auth secret in GitHub, source files, or chat.
 
 ## Database rollout
 
-1. Take/confirm a current database backup.
-2. Review and apply `supabase/migrations/202612280002_better_auth.sql` to the Skiggo project.
-3. Verify that the `better_auth` schema has user, account, session, verification, and jwks tables.
-4. Verify the existing users were copied and their credential accounts have password hashes.
-5. Verify profiles still exist and the existing customer/provider/service foreign keys remain valid.
+1. The Better Auth identity-store migration has been applied to the existing Skiggo project.
+2. Verified the `better_auth` schema has five tables.
+3. Verified both existing users and both bcrypt credential accounts were copied.
+4. Verified both public profiles remain and the old `profiles -> auth.users` foreign key is removed so Better Auth can create new profile identities.
 
 The migration is idempotent for user and credential-account copying. It drops only the old `profiles -> auth.users` foreign key after the Better Auth identities have been copied. Existing profile IDs remain UUIDs.
 
