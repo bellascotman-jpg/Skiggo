@@ -63,7 +63,10 @@ export default function AuthForm({ mode, initialAccountType = "customer" }: Auth
         router.refresh();
       }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "We couldn’t complete that request. Please try again.");
+      const detail = caught instanceof Error ? caught.message : "";
+      setError(/failed to fetch|network|fetch failed/i.test(detail)
+        ? "Skiggo couldn’t reach the account service. Please check your connection and try again in a moment."
+        : detail || "We couldn’t complete that request. Please try again.");
     } finally {
       setBusy(false);
     }
