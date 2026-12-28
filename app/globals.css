@@ -522,3 +522,15 @@ body { font-family:"Inter",Arial,sans-serif; color:#1e4927; }
   .trust-inner { grid-template-columns:44px 1fr; }
 }
 @media (prefers-reduced-motion:reduce) { .service-card { transition:none; } }
+
+/* Accurate, searchable location selection */
+.map-search { display:flex; align-items:center; gap:8px; min-height:44px; padding:5px 7px 5px 12px; border-bottom:1px solid #e8efe8; background:#fff; color:#68806d; }
+.map-search input { min-width:0; flex:1; border:0; outline:0; background:transparent; color:#1e4927; font-size:11px; }
+.map-search input::placeholder { color:#96a397; }
+.map-search button { min-height:31px; display:inline-flex; align-items:center; justify-content:center; gap:5px; border:0; border-radius:7px; padding:0 10px; background:#1e4927; color:#fff; font-size:10px; font-weight:800; }
+.map-search button:disabled { opacity:.5; cursor:not-allowed; }
+.map-search .map-clear,.map-search .map-locate { width:31px; padding:0; background:#edf6ee; color:#1e4927; }
+.map-error { margin:0; padding:8px 12px; background:#fff4f1; color:#a13b2e; font-size:10px; line-height:1.5; }
+.skiggo-map { cursor:crosshair; }
+.map-bottomline small { overflow-wrap:anywhere; }
+@media (max-width:520px) { .map-search { gap:5px; padding-left:9px; } .map-search input { font-size:10px; } .map-search button { padding-inline:8px; } }
