@@ -69,14 +69,14 @@ export default function HomePage() {
 
       <section className="service-section" id="services">
         <div className="home-container">
-          <div className="section-heading-row"><div><div className="eyebrow-text">ONE PLATFORM. EVERYDAY SOLUTIONS.</div><h2>Whatever the day calls for,<br/>there's a way with Skiggo.</h2></div><Link href="/services" className="text-link">Browse services <ArrowUpRight size={16}/></Link></div>
+          <div className="section-heading-row"><div><div className="eyebrow-text">ONE PLATFORM. EVERYDAY SOLUTIONS.</div><h2>Whatever the day calls for,<br/>there&apos;s a way with Skiggo.</h2></div><Link href="/services" className="text-link">Browse services <ArrowUpRight size={16}/></Link></div>
           <div className="service-grid">{services.map(({number,name,detail,icon:Icon,tag,href,tone,action})=><Link href={href} className={`service-card service-card-${tone}`} key={name}><div className="service-card-top"><span className="service-number">{number}</span><span className="service-icon"><Icon size={22}/></span></div><div className="service-card-copy"><span className="service-tag">{tag}</span><h3>{name}</h3><p>{detail}</p></div><span className="service-card-link">{action} <ArrowUpRight size={16}/></span></Link>)}</div>
         </div>
       </section>
 
       <section className="location-section" id="locations">
         <div className="home-container location-layout">
-          <div className="location-copy"><div className="eyebrow-text">ROOTED IN THE NEIGHBOURHOOD</div><h2>We know the streets.<br/><em>We're building around them.</em></h2><p>Skiggo is starting in Onitsha, with a neighbourhood-first approach to pickup points, destinations and local service discovery.</p><div className="landmark-list">{["Main Market","Ochanja","Upper Iweka","Bridge Head","Fegge","Odoakpu","Awada","Nkpor"].map((name)=><span key={name}><MapPin size={13}/>{name}</span>)}</div><p className="location-note">Landmarks are reference points only. They do not indicate driver availability or live vehicle locations.</p><Link href="/services" className="dark-cta">Explore local services <ArrowRight size={16}/></Link></div>
+          <div className="location-copy"><div className="eyebrow-text">ROOTED IN THE NEIGHBOURHOOD</div><h2>We know the streets.<br/><em>We&apos;re building around them.</em></h2><p>Skiggo is starting in Onitsha, with a neighbourhood-first approach to pickup points, destinations and local service discovery.</p><div className="landmark-list">{["Main Market","Ochanja","Upper Iweka","Bridge Head","Fegge","Odoakpu","Awada","Nkpor"].map((name)=><span key={name}><MapPin size={13}/>{name}</span>)}</div><p className="location-note">Landmarks are reference points only. They do not indicate driver availability or live vehicle locations.</p><Link href="/services" className="dark-cta">Explore local services <ArrowRight size={16}/></Link></div>
           <div className="location-map-large"><div className="location-map-heading"><span><MapPin size={16}/> ONITSHA, ANAMBRA STATE</span><small>REFERENCE MAP</small></div><LocationMap/></div>
         </div>
       </section>
