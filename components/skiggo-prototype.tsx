@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import {
-  Activity, ArrowDownRight, ArrowRight, BadgeCheck, BriefcaseBusiness, CalendarDays,
-  Check, ChevronRight, CircleHelp, Clock3, CreditCard, MapPin, Package, Plus,
-  RefreshCw, ShieldCheck, Truck, Users, Wallet, X
+  Activity, ArrowRight, BriefcaseBusiness, Check, CircleHelp, MapPin, Package,
+  RefreshCw, ShieldCheck, Truck, Users, Wallet
 } from "lucide-react";
 import LocationMap from "@/components/location-map";
 
@@ -203,6 +202,6 @@ function EmptyState({ title, body }: { title: string; body: string }) {
   return <div className="workspace-empty"><span><CircleHelp size={20}/></span><strong>{title}</strong><p>{body}</p></div>;
 }
 
-function Metric({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+function Metric({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return <article className="metric-card"><span>{icon}</span><small>{label}</small><strong>{value}</strong></article>;
 }
