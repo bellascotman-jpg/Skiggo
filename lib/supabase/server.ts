@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { auth, isBetterAuthConfigured } from "@/lib/auth";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 
 export async function createSupabaseServerClient() {
@@ -13,9 +14,14 @@ export async function createSupabaseServerClient() {
         try {
           cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
         } catch {
-          // Server Components cannot write cookies; proxy.ts refreshes sessions.
+          // Server Components cannot write cookies.
         }
       },
+    },
+    accessToken: async () => {
+      if (!isBetterAuthConfigured()) return null;
+      const token = await auth.api.getToken({ headers: await headers() });
+      return token?.token ?? null;
     },
   });
 }
