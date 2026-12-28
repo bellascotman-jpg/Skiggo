@@ -9,9 +9,10 @@ import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabas
 type AuthFormProps = {
   mode: "sign-in" | "sign-up";
   initialAccountType?: "customer" | "provider";
+  initialError?: string;
 };
 
-export default function AuthForm({ mode, initialAccountType = "customer" }: AuthFormProps) {
+export default function AuthForm({ mode, initialAccountType = "customer", initialError = "" }: AuthFormProps) {
   const router = useRouter();
   const isSignUp = mode === "sign-up";
   const configured = isSupabaseConfigured();
@@ -21,12 +22,14 @@ export default function AuthForm({ mode, initialAccountType = "customer" }: Auth
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialError);
+  const [canResendConfirmation, setCanResendConfirmation] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
     setError("");
+    setCanResendConfirmation(false);
     if (!configured) {
       setError("Account access is not connected yet. Skiggo needs its dedicated Supabase project URL and publishable key before authentication can work.");
       return;
@@ -41,32 +44,57 @@ export default function AuthForm({ mode, initialAccountType = "customer" }: Auth
           password,
           options: {
             data: { full_name: fullName.trim(), account_type: accountType },
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=%2Fdashboard`,
           },
         });
         if (signUpError) throw signUpError;
         if (data.session) {
           setMessage("Your account is ready. Taking you to the next step…");
-          router.push(accountType === "provider" ? "/provider/onboarding" : "/");
+          router.replace("/dashboard");
           router.refresh();
         } else {
-          setMessage("Account request received. Check your email for the confirmation link, then sign in.");
+          setMessage("Your account has been created. Check your inbox for the confirmation link. After confirming your email, you will be taken to your Skiggo dashboard.");
         }
       } else {
-        const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-        if (signInError) throw signInError;
-        const { data: userData } = await supabase.auth.getUser();
-        const { data: profile } = userData.user
-          ? await supabase.from("profiles").select("account_type").eq("id", userData.user.id).maybeSingle()
-          : { data: null };
-        setMessage("You’re signed in. Taking you to your Skiggo workspace…");
-        router.push(profile?.account_type === "provider" ? "/provider/onboarding" : "/");
+        const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (signInError) {
+          if (signInError.message.toLowerCase().includes("email not confirmed")) setCanResendConfirmation(true);
+          throw signInError;
+        }
+        setMessage("You’re signed in. Opening your Skiggo workspace…");
+        router.replace("/dashboard");
         router.refresh();
       }
     } catch (caught) {
       const detail = caught instanceof Error ? caught.message : "";
       setError(/failed to fetch|network|fetch failed/i.test(detail)
-        ? "Skiggo couldn’t reach the account service. Please check your connection and try again in a moment."
-        : detail || "We couldn’t complete that request. Please try again.");
+        ? "Skiggo couldn’t reach the account service. Check your connection and try again."
+        : /email not confirmed/i.test(detail)
+          ? "Your email address has not been confirmed yet. Open the confirmation email we sent you, or resend the link below."
+          : /invalid login credentials/i.test(detail)
+            ? "That email and password combination was not recognised. Check both details or create an account."
+            : detail || "We couldn’t complete that request. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resendConfirmation() {
+    setError("");
+    setMessage("");
+    setBusy(true);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error: resendError } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=%2Fdashboard` },
+      });
+      if (resendError) throw resendError;
+      setMessage("A fresh confirmation link has been sent. Check your inbox and spam folder.");
+      setCanResendConfirmation(false);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "We couldn’t resend the confirmation email.");
     } finally {
       setBusy(false);
     }
@@ -120,6 +148,7 @@ export default function AuthForm({ mode, initialAccountType = "customer" }: Auth
             </label>
 
             {error && <p role="alert" style={{ margin: 0, padding: 12, borderRadius: 10, background: "#fff0ef", color: "#a12620", fontSize: 13, lineHeight: 1.6 }}>{error}</p>}
+            {canResendConfirmation && <button type="button" onClick={() => void resendConfirmation()} disabled={busy || !email.trim()} className="btn btn-outline" style={{ width: "100%" }}>Resend confirmation email</button>}
             {message && <p role="status" style={{ margin: 0, padding: 12, borderRadius: 10, background: "#edf9f0", color: "#17603f", fontSize: 13, lineHeight: 1.6, display: "flex", gap: 8, alignItems: "start" }}><CheckCircle2 size={17} style={{ flexShrink: 0, marginTop: 1 }} />{message}</p>}
 
             <button className="btn btn-primary" type="submit" disabled={busy || !configured} style={{ width: "100%", marginTop: 3, opacity: busy || !configured ? .65 : 1 }}>
