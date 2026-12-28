@@ -1,40 +1,46 @@
-# Development Status
+# Skiggo Development Status
 
-Last updated: 2026-10-19
+Last updated: 2026-12-28
 
-## Phase 0 — Project discovery and foundation
-**Status: IN PROGRESS**
+## Current product state
 
-### Discovery evidence
-- GitHub repository `bellascotman-jpg/Skiggo` exists but was empty when inspected.
-- Connected Netlify account is available; no existing Skiggo site was returned by the site search.
-- Supabase account lists an active `pagefix-ai-production` project and two inactive projects. None has been confirmed as the dedicated Skiggo database; do not alter them for this build.
-- Netlify framework guidance confirms Next.js App Router can deploy using the maintained Next.js adapter.
+Skiggo is being developed as an Onitsha-first local-services marketplace. The repository should represent real implemented workflows only; it must not present simulated records or browser-only actions as operational product functionality.
 
-### Foundation work
-- Initial README and project scaffold files are being added through GitHub.
-- Phase 1 public landing page and service-discovery empty state are being established.
-- Dedicated Supabase project, Netlify site link, local/CI build verification and deploy verification remain outstanding.
+### Implemented foundations
+- Responsive public website and service-category catalogue.
+- Supabase authentication for customer and provider accounts, including session-cookie refresh.
+- Customer service-request creation and request dashboard.
+- Provider onboarding, service management and request-management workflows.
+- Supabase database migrations for marketplace foundations and restricted write operations.
+- Onitsha reference map with place search, map-pin selection and optional device geolocation. The map does not represent live drivers or vehicle tracking.
 
-### Acceptance checks
-- [ ] Install dependencies and run a production build
-- [ ] TypeScript check passes
-- [ ] ESLint passes
-- [ ] Automated tests are configured and run
-- [ ] Environment variables documented without secrets
-- [ ] Netlify build and production URL verified
+### Explicitly not live yet
+- Keke and car ride booking, driver dispatch and live driver availability.
+- Dispatch/delivery booking and fulfilment.
+- Payments, refunds and automated payouts.
+- Bus booking.
+- A production operations/admin console with role-protected access and database-backed administration.
 
-## Phase 1 — Design system and public website
-**Status: IN PROGRESS**
+These capabilities must not be represented as available until their real backend, operational workflows and verification are implemented.
 
-Implemented in initial scaffold: responsive landing-page structure, service-category exploration, search form UI, customer/provider CTAs, trust messaging and honest no-provider-results state.
+## Demo-data removal
 
-Not yet implemented: database-backed search, live public provider profiles, authentication, category database, legal policy review, real listings, location/geocoding, and functional customer/provider workspaces.
+The browser-only prototype route and its mock workspace have been removed. The removed experience included seeded demo drivers, sample bookings, illustrative earnings, referral activity, simulated provider approvals and a fake admin operations panel. The /prototype route and its dedicated styling are no longer part of the product.
 
-## Current blockers / user actions
-1. Create or identify a dedicated Skiggo Supabase project. The connected PageFix AI production project must remain separate.
-2. Connect the GitHub repository to a Netlify site and set the build to `npm run build` (Next.js auto-detection should use the maintained adapter).
-3. Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Netlify after the dedicated project exists.
+Do not reintroduce fabricated users, providers, reviews, bookings, earnings, transactions, service availability or operational metrics. Empty states should remain honest until real records exist.
 
-## Next task
-Complete scaffold review and build verification, then establish dedicated Supabase schema migrations and secure auth foundations before representing any marketplace data as live.
+## Release-readiness checks
+
+Before a production release:
+- [ ] Complete a real customer sign-up, email-confirmation and sign-in test.
+- [ ] Complete a real provider sign-up and onboarding test.
+- [ ] Verify customer request creation and provider response flows against Supabase.
+- [ ] Review row-level security and role-based access for every write path.
+- [ ] Complete accessibility, responsive-layout and error-state checks.
+- [ ] Confirm all GitHub quality checks pass on the final commit.
+- [ ] Verify the production deployment and environment configuration.
+- [ ] Complete operational, privacy, terms and support procedures.
+
+## Current delivery approach
+
+Changes are developed on feature branches and reviewed through pull requests. Do not merge or deploy a production change without explicit approval. Bus booking remains out of scope until separately planned and approved.
