@@ -41,7 +41,7 @@ export default function AuthForm({ mode, initialAccountType = "customer" }: Auth
           password,
           options: {
             data: { full_name: fullName.trim(), account_type: accountType },
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(accountType === "provider" ? "/provider/onboarding" : "/")}`,
+            emailRedirectTo: window.location.origin,
           },
         });
         if (signUpError) throw signUpError;

@@ -9,7 +9,7 @@ type LeafletMap = {
   map: (element: HTMLElement, options: Record<string, unknown>) => {
     setView: (coords: Coordinates, zoom: number, options?: Record<string, unknown>) => unknown;
     remove: () => void;
-    on: (event: string, callback: (event: { latlng: { lat: number; lng: number } }) => void) => unknown;
+    on: (event: string, callback: (event: { latlng: { lat: number; lng: number }; originalEvent?: { target?: EventTarget | null } }) => void) => unknown;
   };
   tileLayer: (url: string, options: Record<string, unknown>) => { addTo: (map: unknown) => unknown };
   circleMarker: (coords: Coordinates, options: Record<string, unknown>) => {
@@ -118,7 +118,7 @@ export default function LocationMap({ compact = false }: { compact?: boolean }) 
           radius: 7, color: "#1e4927", weight: 2, fillColor: "#c5edcb", fillOpacity: 1,
         }).addTo(mapInstance!).bindTooltip(place.name).on("click", () => focusLocation(place.name, place.coords));
       });
-      mapInstance.on("click", (event) => focusLocation("Pinned map location", [event.latlng.lat, event.latlng.lng]));
+      mapInstance.on("click", (event) => {\n        const target = event.originalEvent?.target as HTMLElement | null;\n        if (target?.closest?.(".leaflet-interactive")) return;\n        focusLocation("Pinned map location", [event.latlng.lat, event.latlng.lng]);\n      });
       setMapReady(true);
     };
 
