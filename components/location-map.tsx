@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { LocateFixed, MapPin, Search, X } from "lucide-react";
 
 type Coordinates = [number, number];
@@ -43,7 +43,7 @@ export default function LocationMap({ compact = false }: { compact?: boolean }) 
   const [searching, setSearching] = useState(false);
   const [mapError, setMapError] = useState("");
 
-  function focusLocation(name: string, coords: Coordinates) {
+  const focusLocation = useCallback((name: string, coords: Coordinates) => {
     setSelected(name);
     setSelectedCoords(coords);
     mapRef.current?.setView(coords, 16, { animate: true });
@@ -53,7 +53,7 @@ export default function LocationMap({ compact = false }: { compact?: boolean }) 
         radius: 10, color: "#ffffff", weight: 3, fillColor: "#1e4927", fillOpacity: 1,
       }).addTo(mapRef.current);
     }
-  }
+  }, []);
 
   async function searchLocation(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -155,7 +155,7 @@ export default function LocationMap({ compact = false }: { compact?: boolean }) 
       mapRef.current = null;
       mapInstance?.remove();
     };
-  }, []);
+  }, [focusLocation]);
 
   return (
     <div className={compact ? "map-shell map-shell-compact" : "map-shell"}>
