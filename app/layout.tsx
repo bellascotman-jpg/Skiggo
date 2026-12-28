@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Skiggo — Get It Done.", template: "%s | Skiggo" },
-  description: "Find the right professional for your job, compare your options, and get the work done with Skiggo.",
+  title: { default: "Skiggo — Move. Send. Get it done.", template: "%s | Skiggo" },
+  description: "Book local rides, send parcels and connect with skilled professionals. Skiggo is building a neighbourhood-first services network, starting in Onitsha, Nigeria.",
   applicationName: "Skiggo",
 };
 

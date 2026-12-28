@@ -1,52 +1,79 @@
 import Link from "next/link";
-import { ArrowRight, BriefcaseBusiness, CheckCircle2, Clock3, MapPin, Search, ShieldCheck, Sparkles, Wrench, Zap, Paintbrush, House, CarFront, GraduationCap, Monitor, Truck, SprayCan, Scissors } from "lucide-react";
+import {
+  ArrowRight, ArrowUpRight, BriefcaseBusiness, CarFront, CheckCircle2, Clock3,
+  MapPin, Package, ShieldCheck, Sparkles, Truck, Wrench, Zap
+} from "lucide-react";
+import LocationMap from "@/components/location-map";
 
-const categories = [
-  { name: "Home repairs", detail: "Electricians, plumbers, carpenters", icon: House },
-  { name: "Electrical & solar", detail: "Installations and repairs", icon: Zap },
-  { name: "Cleaning", detail: "Home, office and deep cleaning", icon: Sparkles },
-  { name: "Automotive", detail: "Mechanics and vehicle care", icon: CarFront },
-  { name: "Digital services", detail: "Websites, design and technology", icon: Monitor },
-  { name: "Moving & delivery", detail: "Moving, errands and transport", icon: Truck },
-  { name: "Beauty & grooming", detail: "Barbers, stylists and beauty", icon: Scissors },
-  { name: "Tutoring", detail: "Academic and professional skills", icon: GraduationCap },
-  { name: "Painting & finishing", detail: "Painters, tilers and finishing", icon: Paintbrush },
-  { name: "Business services", detail: "Bookkeeping and business support", icon: BriefcaseBusiness },
-  { name: "Repairs & maintenance", detail: "Appliances and general upkeep", icon: Wrench },
-  { name: "Laundry", detail: "Laundry and ironing services", icon: SprayCan },
+const services = [
+  { number: "01", name: "Keke rides", detail: "Move through town with convenient neighbourhood transport.", icon: Truck, tag: "Everyday mobility", href: "/prototype" },
+  { number: "02", name: "Car rides", detail: "A comfortable ride for longer journeys and group trips.", icon: CarFront, tag: "Point-to-point", href: "/prototype" },
+  { number: "03", name: "Dispatch & delivery", detail: "Send parcels, handle errands and move business orders.", icon: Package, tag: "Local logistics", href: "/prototype" },
+  { number: "04", name: "Skilled professionals", detail: "Find people for repairs, cleaning, installations and more.", icon: Wrench, tag: "Services marketplace", href: "/services" },
+];
+
+const steps = [
+  { number: "01", title: "Tell us what you need", body: "Choose a service, share your location and add a landmark or job details." },
+  { number: "02", title: "Review the details", body: "See the request clearly before you proceed. Quotes and prices should be transparent." },
+  { number: "03", title: "Connect and get it done", body: "A suitable provider can accept or quote when the relevant workflow is live." },
 ];
 
 export default function HomePage() {
-  return <main>
-    <header style={{ borderBottom: "1px solid var(--line)", background: "#ffffffed" }}>
-      <div className="container" style={{ minHeight: 76, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 20 }}>
-        <Link href="/" aria-label="Skiggo home" style={{ display: "inline-flex", alignItems: "center", gap: 10, fontWeight: 900, fontSize: 25, letterSpacing: "-1.2px" }}><span style={{ display: "grid", placeItems: "center", width: 36, height: 36, background: "var(--brand)", color: "white", borderRadius: 11, fontSize: 20 }}>S</span>skiggo<span style={{ color: "var(--brand)", fontSize: 11, letterSpacing: 0, alignSelf: "end", marginBottom: 4 }}>GET IT DONE.</span></Link>
-        <nav aria-label="Main navigation" style={{ display: "flex", alignItems: "center", gap: 24, fontSize: 14 }} className="hidden md:flex"><Link href="/services">Explore services</Link><Link href="/requests/new">Post a request</Link><Link href="#how-it-works">How it works</Link><Link href="#professionals">For professionals</Link></nav>
-        <div style={{ display: "flex", gap: 9, alignItems: "center" }}><Link href="/auth/sign-in" className="btn btn-outline" style={{ minHeight: 40, paddingInline: 14 }}>Sign in</Link><Link href="/auth/sign-up" className="btn btn-primary" style={{ minHeight: 40, paddingInline: 14 }}>Get started <ArrowRight size={16}/></Link></div>
-      </div>
-    </header>
-
-    <section style={{ background: "radial-gradient(ellipse at 82% 20%, #d9f5e5 0%, transparent 42%), linear-gradient(135deg,#f7fbf7,#fff 65%)", padding: "76px 0 66px" }}>
-      <div className="container hero-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0,1.08fr) minmax(280px,.92fr)", gap: 46, alignItems: "center" }}>
-        <div><div className="eyebrow" style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "#e2f6e9", padding: "9px 12px", borderRadius: 30 }}><span style={{ width: 7, height: 7, borderRadius: 8, background: "var(--brand)" }}/> A better way to get things done</div>
-          <h1 style={{ fontSize: "clamp(2.65rem,5.6vw,4.7rem)", lineHeight: 1.02, letterSpacing: "-.065em", margin: "22px 0", maxWidth: 650 }}>The right person for the job. <span style={{ color: "var(--brand)" }}>Without the guesswork.</span></h1>
-          <p className="muted" style={{ fontSize: 18, lineHeight: 1.75, maxWidth: 560, marginBottom: 28 }}>Find skilled professionals for everyday fixes, home projects and business needs. Compare your options, agree on the work, and move forward with confidence.</p>
-          <form action="/services" method="get" style={{ display: "flex", flexWrap: "wrap", gap: 8, background: "#fff", padding: 9, border: "1px solid var(--line)", borderRadius: 15, boxShadow: "0 16px 45px #173b2410", maxWidth: 650 }}><label style={{ flex: "1 1 180px", display: "flex", alignItems: "center", gap: 10, padding: "0 10px" }}><Search size={19} color="var(--brand)"/><input aria-label="What service do you need?" name="q" placeholder="What do you need help with?" style={{ border: 0, outline: 0, width: "100%", minWidth: 0, padding: "12px 0", background: "transparent" }}/></label><label style={{ flex: "0 1 150px", display: "flex", alignItems: "center", gap: 7, borderLeft: "1px solid var(--line)", paddingLeft: 12 }}><MapPin size={18} color="var(--brand)"/><input aria-label="Your location" name="location" placeholder="Town or area" style={{ border: 0, outline: 0, width: "100%", minWidth: 0, padding: "12px 0", background: "transparent" }}/></label><button className="btn btn-primary" type="submit">Find a pro <ArrowRight size={16}/></button></form>
-          <div style={{ display: "flex", gap: 18, flexWrap: "wrap", marginTop: 21, color: "var(--muted)", fontSize: 13 }}><span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><ShieldCheck size={16} color="var(--brand)"/> Clear verification labels</span><span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><Clock3 size={16} color="var(--brand)"/> Book or request a quote</span></div>
+  return (
+    <main className="skiggo-home">
+      <div className="launch-strip"><span><i/> ONITSHA, ANAMBRA</span><span>One local network for everyday needs <ArrowUpRight size={13}/></span></div>
+      <header className="site-header">
+        <div className="site-header-inner">
+          <Link href="/" className="site-brand" aria-label="Skiggo home"><span className="site-brand-mark">S</span><span>skiggo<small>GET IT DONE.</small></span></Link>
+          <nav className="site-nav" aria-label="Main navigation">
+            <Link href="#services">Services</Link><Link href="#how-it-works">How it works</Link><Link href="#locations">Locations</Link><Link href="#providers">For providers</Link>
+          </nav>
+          <div className="site-actions"><Link href="/auth/sign-in" className="header-signin">Sign in</Link><Link href="/prototype" className="header-cta">Explore prototype <ArrowRight size={15}/></Link></div><details className="mobile-menu"><summary>Menu</summary><div className="mobile-menu-panel"><Link href="#services">Services</Link><Link href="#how-it-works">How it works</Link><Link href="#locations">Locations</Link><Link href="/services">Skilled professionals</Link><Link href="/prototype">Product prototype</Link><Link href="/auth/sign-in">Sign in</Link></div></details>
         </div>
-        <div style={{ minHeight: 380, position: "relative", display: "grid", placeItems: "center" }} className="hero-art"><div style={{ position: "absolute", inset: "6% 3% 7% 5%", borderRadius: 32, background: "linear-gradient(145deg,#d9f0e0,#eff8f0)", transform: "rotate(2deg)" }}/><div style={{ position: "relative", width: "min(100%,390px)", padding: 25, borderRadius: 23, background: "#fff", boxShadow: "0 25px 70px #173b241b", border: "1px solid #e7eee8" }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 22 }}><div><div className="eyebrow">Your next task</div><h2 style={{ fontSize: 22, margin: "8px 0 0", letterSpacing: "-.04em" }}>Get it sorted.</h2></div><span style={{ width: 44, height: 44, borderRadius: 14, background: "#e7f7ec", display: "grid", placeItems: "center", color: "var(--brand)" }}><CheckCircle2 size={24}/></span></div><div style={{ display: "grid", gap: 12 }}>{[{icon:Zap,title:"Fix an electrical issue",sub:"Find a qualified electrician"},{icon:House,title:"Get home repairs done",sub:"Compare services and quotes"},{icon:Monitor,title:"Grow your business online",sub:"Connect with digital specialists"}].map((item) => <div key={item.title} style={{ display: "flex", alignItems: "center", gap: 13, border: "1px solid var(--line)", padding: 13, borderRadius: 13 }}><span style={{ width: 43, height: 43, borderRadius: 12, background: "var(--surface)", color: "var(--brand)", display: "grid", placeItems: "center" }}><item.icon size={21}/></span><div><div style={{ fontWeight: 750, fontSize: 14 }}>{item.title}</div><div className="muted" style={{ fontSize: 12, marginTop: 5 }}>{item.sub}</div></div><ArrowRight size={16} style={{ marginLeft: "auto", color: "var(--muted)" }}/></div>)}</div><div style={{ marginTop: 18, padding: 13, borderRadius: 12, background: "#f4faf5", color: "var(--muted)", fontSize: 12, lineHeight: 1.6 }}>Provider availability and verification will be shown only when supported by real platform records.</div></div></div>
-      </div>
-    </section>
+      </header>
 
-    <section id="services" className="section"><div className="container"><div style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: 20, flexWrap: "wrap", marginBottom: 28 }}><div><div className="eyebrow">Explore services</div><h2 style={{ fontSize: "clamp(1.9rem,3.4vw,2.7rem)", letterSpacing: "-.05em", margin: "10px 0" }}>What can we help you with?</h2><p className="muted" style={{ margin: 0 }}>Browse popular service types to find the help you need.</p></div><Link href="/services" style={{ color: "var(--brand)", fontWeight: 750, display: "inline-flex", alignItems: "center", gap: 7 }}>Browse all services <ArrowRight size={16}/></Link></div><div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,230px),1fr))", gap: 14 }}>{categories.map(({name,detail,icon:Icon}) => <Link key={name} href={`/services?q=${encodeURIComponent(name)}`} style={{ border: "1px solid var(--line)", padding: 19, borderRadius: 15, display: "flex", gap: 14, alignItems: "start", transition: "border-color .2s,transform .2s" }}><span style={{ display: "grid", placeItems: "center", width: 45, height: 45, flexShrink: 0, borderRadius: 13, background: "#eaf7ee", color: "var(--brand)" }}><Icon size={22}/></span><span><strong style={{ display: "block", margin: "2px 0 6px" }}>{name}</strong><span className="muted" style={{ fontSize: 13, lineHeight: 1.5 }}>{detail}</span></span></Link>)}</div></div></section>
+      <section className="home-hero">
+        <div className="hero-glow hero-glow-one"/><div className="hero-glow hero-glow-two"/>
+        <div className="home-container hero-layout">
+          <div className="hero-copy">
+            <div className="eyebrow-pill"><span/> BUILT AROUND YOUR NEIGHBOURHOOD</div>
+            <h1>Move. Send.<br/><em>Get it done.</em></h1>
+            <p className="hero-lede">Your everyday city services, connected in one place. Book a keke, send a parcel or find a skilled professional across Onitsha.</p>
+            <div className="hero-actions"><Link href="/prototype" className="primary-cta">Explore the Skiggo experience <ArrowRight size={17}/></Link><Link href="/services" className="secondary-cta">Find a professional <ArrowUpRight size={16}/></Link></div>
+            <div className="hero-assurances"><span><ShieldCheck size={16}/> Trust-led by design</span><span><MapPin size={16}/> Landmark-first locations</span><span><Clock3 size={16}/> Built for local access</span></div>
+          </div>
+          <div className="hero-visual">
+            <div className="hero-map-frame"><LocationMap compact/></div>
+            <div className="floating-service-card floating-card-top"><span className="floating-icon yellow"><Truck size={18}/></span><span><strong>Get across town</strong><small>Keke & car rides</small></span><ArrowUpRight size={16}/></div>
+            <div className="floating-service-card floating-card-bottom"><span className="floating-icon green"><Package size={18}/></span><span><strong>Move something</strong><small>Local dispatch & delivery</small></span><ArrowUpRight size={16}/></div>
+            <div className="map-caption">ONITSHA · ANAMBRA STATE <span>MAP PREVIEW</span></div>
+          </div>
+        </div>
+      </section>
 
-    <section id="how-it-works" className="section" style={{ background: "var(--surface)" }}><div className="container"><div style={{ textAlign: "center", maxWidth: 650, margin: "0 auto 38px" }}><div className="eyebrow">Simple by design</div><h2 style={{ fontSize: "clamp(2rem,4vw,2.8rem)", letterSpacing: "-.05em", margin: "10px 0" }}>From problem to progress.</h2><p className="muted" style={{ lineHeight: 1.7 }}>A clear path to finding help, understanding the terms and getting the job done.</p></div><div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,230px),1fr))", gap: 18 }}>{[{n:"01",title:"Describe the job",body:"Search by service and location, or explain what you need done."},{n:"02",title:"Compare your options",body:"Review service details and available provider information. Request quotes for custom work."},{n:"03",title:"Agree and get it done",body:"Confirm the scope, schedule and terms before work begins."}].map(x=><article key={x.n} style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 17, padding: 24 }}><div style={{ color: "var(--brand)", fontWeight: 900, fontSize: 14 }}>{x.n}</div><h3 style={{ fontSize: 20, margin: "15px 0 8px" }}>{x.title}</h3><p className="muted" style={{ lineHeight: 1.7, margin: 0 }}>{x.body}</p></article>)}</div></div></section>
+      <section className="service-section" id="services">
+        <div className="home-container">
+          <div className="section-heading-row"><div><div className="eyebrow-text">ONE PLATFORM, FOUR WAYS TO GET HELP</div><h2>What do you need<br/>to get done?</h2></div><Link href="/prototype" className="text-link">Explore the product <ArrowUpRight size={16}/></Link></div>
+          <div className="service-grid">{services.map(({number,name,detail,icon:Icon,tag,href})=><Link href={href} className="service-card" key={name}><div className="service-card-top"><span className="service-number">{number}</span><span className="service-icon"><Icon size={22}/></span></div><div className="service-card-copy"><span className="service-tag">{tag}</span><h3>{name}</h3><p>{detail}</p></div><span className="service-card-link">Explore service <ArrowUpRight size={16}/></span></Link>)}</div>
+        </div>
+      </section>
 
-    <section className="section"><div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))", gap: 18 }}><article style={{ borderRadius: 20, background: "#102c22", color: "#fff", padding: "clamp(25px,4vw,40px)" }}><div className="eyebrow" style={{ color: "#8ce0b2" }}>For customers</div><h2 style={{ fontSize: 29, letterSpacing: "-.04em", margin: "13px 0" }}>Your to-do list deserves a good team.</h2><p style={{ color: "#c6d9ce", lineHeight: 1.7 }}>Find a service, compare your options and keep your job details organised.</p><Link href="/auth/sign-up?type=customer" className="btn" style={{ background: "#fff", color: "#102c22", marginTop: 12 }}>Find a professional <ArrowRight size={16}/></Link></article><article id="professionals" style={{ borderRadius: 20, background: "#e8f6ec", padding: "clamp(25px,4vw,40px)" }}><div className="eyebrow">For professionals</div><h2 style={{ fontSize: 29, letterSpacing: "-.04em", margin: "13px 0" }}>Good work deserves to get noticed.</h2><p className="muted" style={{ lineHeight: 1.7 }}>Present your services, respond to suitable job requests and build a reputation through real customer work.</p><Link href="/auth/sign-up?type=provider" className="btn btn-primary" style={{ marginTop: 12 }}>Join as a professional <ArrowRight size={16}/></Link></article></div></section>
+      <section className="location-section" id="locations">
+        <div className="home-container location-layout">
+          <div className="location-copy"><div className="eyebrow-text">STARTING CLOSE TO HOME</div><h2>Local knowledge.<br/><em>Better connections.</em></h2><p>Skiggo is starting in Onitsha, with a neighbourhood-first approach to finding pickup points, destinations and service providers.</p><div className="landmark-list">{["Main Market","Ochanja","Upper Iweka","Bridge Head","Fegge","Odoakpu","Awada","Nkpor"].map((name)=><span key={name}><MapPin size={13}/>{name}</span>)}</div><p className="location-note">Map markers are approximate previews, not live driver locations or confirmed service coverage.</p><Link href="/prototype" className="dark-cta">Explore Onitsha prototype <ArrowRight size={16}/></Link></div>
+          <div className="location-map-large"><LocationMap/></div>
+        </div>
+      </section>
 
-    <section className="section" style={{ paddingTop: 0 }}><div className="container" style={{ border: "1px solid var(--line)", borderRadius: 18, padding: "24px 27px", display: "flex", gap: 17, alignItems: "start", background: "#fff" }}><ShieldCheck size={27} color="var(--brand)" style={{ flexShrink: 0 }}/><div><h2 style={{ fontSize: 18, margin: "0 0 7px" }}>Trust should be earned, not assumed.</h2><p className="muted" style={{ margin: 0, lineHeight: 1.7 }}>Skiggo is being built to distinguish identity checks, business verification, qualifications and genuine completed-job reviews. These signals will appear only when the underlying checks and records support them.</p></div></div></section>
+      <section className="how-section" id="how-it-works"><div className="home-container"><div className="center-heading"><div className="eyebrow-text">SIMPLE BY DESIGN</div><h2>From “I need help”<br/>to “it's handled.”</h2><p>A clear experience for customers, providers and the people who connect them.</p></div><div className="steps-grid">{steps.map((step)=><article className="step-card" key={step.number}><span>{step.number}</span><div><h3>{step.title}</h3><p>{step.body}</p></div><ArrowUpRight size={18}/></article>)}</div></div></section>
 
-    <footer style={{ borderTop: "1px solid var(--line)", padding: "30px 0" }}><div className="container" style={{ display: "flex", justifyContent: "space-between", gap: 20, flexWrap: "wrap", alignItems: "center" }}><div><strong style={{ fontSize: 21 }}>skiggo<span style={{ color: "var(--brand)" }}>.</span></strong><div className="muted" style={{ fontSize: 13, marginTop: 6 }}>Get It Done.</div></div><div style={{ display: "flex", gap: 18, flexWrap: "wrap", fontSize: 13 }}><Link href="/how-it-works">How it works</Link><Link href="/safety">Safety</Link><Link href="/help">Help centre</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></div><p className="muted" style={{ fontSize: 12, width: "100%", marginBottom: 0 }}>A marketplace in development. Provider availability and transactions will be displayed only when backed by verified platform records.</p></div></footer>
-    <style>{`@media(max-width:850px){.hero-grid{grid-template-columns:1fr!important}.hero-art{min-height:320px!important}} @media(max-width:540px){.hero-art{display:none!important}}`}</style>
-  </main>;
+      <section className="ecosystem-section" id="providers"><div className="home-container ecosystem-grid"><article className="ecosystem-card ecosystem-dark"><div className="eyebrow-text">FOR DRIVERS & PROFESSIONALS</div><h2>Your work.<br/><em>More opportunity.</em></h2><p>Bring your service to a wider local network. The long-term Skiggo platform is designed for keke drivers, car drivers, dispatch riders and skilled professionals.</p><Link href="/auth/sign-up?type=provider" className="ecosystem-link">Register as a provider <ArrowRight size={16}/></Link><div className="ecosystem-watermark"><BriefcaseBusiness size={110}/></div></article><article className="ecosystem-card ecosystem-light"><div className="eyebrow-text">FOR SHOPS & BUSINESSES</div><h2>Keep your<br/>operations moving.</h2><p>Organise repeat deliveries, coordinate team requests and build a dependable local service routine.</p><Link href="/prototype" className="ecosystem-link">Explore business workspace <ArrowRight size={16}/></Link><div className="ecosystem-watermark"><Zap size={110}/></div></article></div></section>
+
+      <section className="trust-section"><div className="home-container trust-inner"><div className="trust-icon"><ShieldCheck size={24}/></div><div><div className="eyebrow-text">TRUST IS A PRODUCT FEATURE</div><h2>Clear information. Accountable service.</h2><p>Provider identity checks, transparent booking details, customer support and dispute handling are part of the launch requirements. They must be implemented and verified before being presented as active services.</p></div><Link href="/prototype" className="text-link">See the product preview <ArrowUpRight size={16}/></Link></div></section>
+
+      <section className="final-cta"><div className="home-container final-cta-inner"><div><div className="eyebrow-text">THE SKIGGO EXPERIENCE</div><h2>One neighbourhood<br/>at a time.</h2><p>Explore the interactive prototype and see how the different parts of Skiggo fit together.</p></div><Link href="/prototype" className="final-cta-button">Open interactive prototype <ArrowRight size={17}/></Link></div></section>
+
+      <footer className="site-footer"><div className="home-container footer-main"><Link href="/" className="site-brand footer-brand"><span className="site-brand-mark">S</span><span>skiggo<small>GET IT DONE.</small></span></Link><div className="footer-links"><Link href="/services">Services</Link><Link href="/prototype">Product preview</Link><Link href="/auth/sign-up?type=provider">Become a provider</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></div><span className="footer-location">ONITSHA · NIGERIA</span></div><div className="home-container footer-bottom"><span>© {new Date().getFullYear()} Skiggo. All rights reserved.</span><span>Product in development · No live ride or delivery dispatch yet.</span></div></footer>
+    </main>
+  );
 }
