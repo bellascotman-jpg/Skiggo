@@ -118,7 +118,11 @@ export default function LocationMap({ compact = false }: { compact?: boolean }) 
           radius: 7, color: "#1e4927", weight: 2, fillColor: "#c5edcb", fillOpacity: 1,
         }).addTo(mapInstance!).bindTooltip(place.name).on("click", () => focusLocation(place.name, place.coords));
       });
-      mapInstance.on("click", (event) => {\n        const target = event.originalEvent?.target as HTMLElement | null;\n        if (target?.closest?.(".leaflet-interactive")) return;\n        focusLocation("Pinned map location", [event.latlng.lat, event.latlng.lng]);\n      });
+      mapInstance.on("click", (event) => {
+        const target = event.originalEvent?.target as HTMLElement | null;
+        if (target?.closest?.(".leaflet-interactive")) return;
+        focusLocation("Pinned map location", [event.latlng.lat, event.latlng.lng]);
+      });
       setMapReady(true);
     };
 
