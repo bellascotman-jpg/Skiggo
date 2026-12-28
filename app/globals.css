@@ -347,3 +347,11 @@ button { cursor: pointer; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+.mobile-menu { display: none; position: relative; }
+.mobile-menu summary { list-style: none; cursor: pointer; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; color: var(--brand); font-size: 10px; font-weight: 800; }
+.mobile-menu summary::-webkit-details-marker { display: none; }
+.mobile-menu-panel { position: absolute; top: calc(100% + 10px); right: 0; z-index: 80; display: grid; min-width: 205px; gap: 2px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 18px 45px #173b241a; }
+.mobile-menu-panel a { padding: 10px; border-radius: 7px; color: #52645b; font-size: 11px; font-weight: 700; }
+.mobile-menu-panel a:hover { background: #eff5ef; color: var(--brand); }
+@media (max-width: 760px) { .mobile-menu { display: block; } }
