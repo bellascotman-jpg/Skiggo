@@ -37,6 +37,7 @@ button { cursor: pointer; }
 .site-brand { display: inline-flex; align-items: center; gap: 10px; font: 800 24px/1 "Inter", sans-serif; letter-spacing: -.07em; }
 .site-brand > span:last-child { display: flex; flex-direction: column; gap: 4px; }
 .site-brand small { color: var(--brand); font: 800 8px/1 "Inter", sans-serif; letter-spacing: .17em; }
+.site-brand-mark { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 12px; background: var(--brand); color: white; font: 800 20px "Inter", sans-serif; letter-spacing: -.05em; }
 .site-nav { display: flex; align-items: center; gap: clamp(16px,2.5vw,32px); color: #52635c; font-size: 12px; font-weight: 700; }
 .site-nav a:hover, .header-signin:hover { color: var(--brand); }
 .site-actions { display: flex; align-items: center; gap: 18px; font-size: 12px; font-weight: 700; }
@@ -168,6 +169,7 @@ button { cursor: pointer; }
   .site-actions { gap: 11px; font-size: 10px; }
   .header-cta { min-height: 39px; padding-inline: 11px; font-size: 9px; }
   .site-brand { font-size: 21px; }
+  .site-brand-mark { width: 33px; height: 33px; }
   .home-container, .container { width: calc(100% - 34px); }
   .home-hero { padding: 56px 0 55px; }
   .hero-layout { grid-template-columns: 1fr; gap: 36px; }
@@ -226,6 +228,7 @@ body { font-family:"Inter",Arial,sans-serif; color:#1e4927; }
 .launch-strip i,.eyebrow-pill span { background:#c5edcb; box-shadow:0 0 0 4px #c5edcb33; }
 .site-header { border-bottom-color:#e7efe7; }
 .site-brand { letter-spacing:-.075em; }
+.site-brand-mark { background:#1e4927; border-radius:10px; }
 .site-brand small { color:#1e4927; }
 .header-cta,.primary-cta,.final-cta-button { background:#c5edcb; color:#1e4927; border-radius:10px; box-shadow:none; }
 .header-cta:hover,.primary-cta:hover,.final-cta-button:hover { background:#a9ddb2; color:#173b20; }
@@ -324,6 +327,7 @@ body { font-family:"Inter",Arial,sans-serif; color:#1e4927; }
 .final-cta-button { background:#1e4927; color:#fff; }
 .final-cta-button:hover { background:#14371d; color:#fff; }
 .site-footer { background:#1e4927; }
+.footer-brand .site-brand-mark { background:#c5edcb; color:#1e4927; }
 .footer-brand small { color:#c5edcb; }
 .footer-links { color:#d5e8d8; }
 .footer-location,.footer-bottom { color:#bad2be; }
