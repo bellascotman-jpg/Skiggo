@@ -62,22 +62,17 @@ export default function LocationMap({ compact = false }: { compact?: boolean }) 
     setSearching(true);
     setMapError("");
     try {
-      const params = new URLSearchParams({
-        q: query + ", Onitsha, Anambra, Nigeria",
-        lat: "6.1435",
-        lon: "6.7805",
-        limit: "5",
+      const response = await fetch("/api/location-search?q=" + encodeURIComponent(query), {
+        headers: { Accept: "application/json" },
       });
-      const response = await fetch("https://photon.komoot.io/api/?" + params.toString(), {
-        headers: { Accept: "application/geo+json" },
-      });
-      if (!response.ok) throw new Error("Location search is temporarily unavailable. Please try again.");
       const results = await response.json() as {
+        error?: string;
         features?: Array<{
           geometry?: { coordinates?: [number, number] };
           properties?: { name?: string; city?: string; district?: string; state?: string; country?: string; countrycode?: string };
         }>;
       };
+      if (!response.ok) throw new Error(results.error || "Location search is temporarily unavailable. Please try again.");
       const result = results.features?.find((feature) => {
         const [longitude, latitude] = feature.geometry?.coordinates ?? [NaN, NaN];
         const properties = feature.properties ?? {};
