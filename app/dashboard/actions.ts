@@ -23,13 +23,22 @@ export async function changeWorkspaceMode(mode: WorkspaceMode) {
       [session.user.id, mode],
     );
     const member = await client.query(
-      'update better_auth."user" set "accountType" = $2, "updatedAt" = now() where id = $1',
-      [session.user.id, mode],
+      'update better_auth."user" set "accountType" = $2, "activeRole" = $3, "updatedAt" = now() where id = $1',
+      [session.user.id, mode, mode === "provider" ? "professional" : "customer"],
     );
 
     if (profile.rowCount !== 1 || member.rowCount !== 1) {
       throw new Error("We couldn't update both account records. Please try again.");
     }
+
+    // Role records are separate capabilities; switching workspaces does not
+    // erase the member's other roles or business records.
+    await client.query(
+      `insert into public.member_roles(user_id, role, status)
+       values ($1::uuid, $2, 'active')
+       on conflict (user_id, role) do update set status = 'active', updated_at = now()`,
+      [session.user.id, mode === "provider" ? "professional" : "customer"],
+    );
 
     await client.query("commit");
     return { ok: true as const, mode };
