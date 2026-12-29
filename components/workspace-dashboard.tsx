@@ -28,6 +28,7 @@ const customerServices = [
   { title: "Send a parcel", detail: "Local pickup and delivery for packages.", icon: Package, state: "coming", label: "Planned rollout" },
   { title: "Home services", detail: "Repairs, cleaning and household help.", icon: Home, state: "live", label: "Browse professionals", href: "/services" },
   { title: "Errands", detail: "Help with local everyday tasks.", icon: ClipboardCheck, state: "coming", label: "In development" },
+  { title: "Task Market", detail: "Post tasks or apply for local and remote work.", icon: ClipboardList, state: "live", label: "Open Task Market", href: "/tasks" },
   { title: "Personal services", detail: "Beauty, tailoring and other skilled work.", icon: UserRound, state: "live", label: "Browse professionals", href: "/services" },
   { title: "Explore all services", detail: "See real published professional listings.", icon: Compass, state: "live", label: "Explore marketplace", href: "/services" },
 ] as const;
