@@ -3,9 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, BriefcaseBusiness, ClipboardList, Compass, LoaderCircle, PlusCircle, UserRound, Wrench } from "lucide-react";
+import {
+  ArrowRight, ArrowUpRight, BriefcaseBusiness, Check, ChevronRight,
+  ClipboardList, Compass, LoaderCircle, Plus, ShieldCheck, Sparkles,
+  UserRound, Wrench, MapPin, Package, CarFront,
+} from "lucide-react";
 import SignOutButton from "@/components/sign-out-button";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { changeWorkspaceMode } from "@/app/dashboard/actions";
 
 type AccountType = "customer" | "provider";
 type Props = {
@@ -16,7 +20,7 @@ type Props = {
   providerProfile: { business_name: string; verification_status: "pending" | "verified" | "rejected" | "suspended" } | null;
 };
 
-export default function WorkspaceDashboard({ userId, email, fullName, initialAccountType, providerProfile }: Props) {
+export default function WorkspaceDashboard({ email, fullName, initialAccountType, providerProfile }: Props) {
   const router = useRouter();
   const [accountType, setAccountType] = useState<AccountType>(initialAccountType);
   const [switching, setSwitching] = useState(false);
@@ -29,110 +33,97 @@ export default function WorkspaceDashboard({ userId, email, fullName, initialAcc
     setError("");
     setNotice("");
     try {
-      const supabase = createSupabaseBrowserClient();
-      const { error: updateError } = await supabase
-        .from("profiles")
-        .update({ account_type: next })
-        .eq("id", userId);
-      if (updateError) throw updateError;
+      const result = await changeWorkspaceMode(next);
+      if (!result.ok) throw new Error(result.error);
       setAccountType(next);
       setNotice(next === "provider"
-        ? "Professional mode is active. Complete your professional profile to start offering services."
-        : "Customer mode is active. You can now post and manage service requests.");
+        ? "Seller workspace is active. Finish your professional profile to start offering services."
+        : "Buyer workspace is active. You can now explore services and manage requests.");
       router.refresh();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "We couldn't change your account mode. Please try again.");
+      setError(caught instanceof Error ? caught.message : "We couldn't switch workspace. Please try again.");
     } finally {
       setSwitching(false);
     }
   }
 
-  const firstName = fullName.trim().split(/\s+/)[0] || "there";
+  const firstName = fullName.trim().split(/\\s+/)[0] || "there";
   const providerReady = Boolean(providerProfile);
-  const status = providerProfile?.verification_status ?? "profile not started";
+  const status = providerProfile?.verification_status ?? "not started";
 
   return (
-    <main style={{ minHeight: "100vh", background: "#f7faf7" }}>
-      <header style={{ background: "#fff", borderBottom: "1px solid var(--line)" }}>
-        <div className="container" style={{ minHeight: 72, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14 }}>
-          <Link href="/" style={{ display: "inline-flex", alignItems: "center", gap: 9, fontWeight: 900, fontSize: 23, letterSpacing: "-1px" }}>
-            <span style={{ display: "grid", placeItems: "center", width: 35, height: 35, borderRadius: 10, background: "var(--brand)", color: "#fff" }}>S</span>skiggo
-          </Link>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span className="muted" style={{ fontSize: 12, maxWidth: 180, overflow: "hidden", textOverflow: "ellipsis" }}>{email}</span>
-            <SignOutButton />
-          </div>
+    <main className="workspace-page">
+      <header className="workspace-header">
+        <div className="workspace-header-inner">
+          <Link href="/" className="workspace-brand"><span className="workspace-brand-mark">S</span><span>skiggo<small>YOUR LOCAL LIFE, CONNECTED</small></span></Link>
+          <div className="workspace-header-actions"><span className="workspace-email">{email}</span><Link href="/" className="workspace-home-link">Explore Skiggo <ArrowUpRight size={15}/></Link><SignOutButton /></div>
         </div>
       </header>
 
-      <section className="container" style={{ maxWidth: 1120, padding: "38px 0 72px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: 20, flexWrap: "wrap", marginBottom: 25 }}>
+      <div className="workspace-main">
+        <section className="workspace-welcome">
           <div>
-            <div className="eyebrow">Your Skiggo workspace</div>
-            <h1 style={{ fontSize: "clamp(2rem,5vw,3.25rem)", letterSpacing: "-.06em", lineHeight: 1.08, margin: "9px 0" }}>Welcome, {firstName}.</h1>
-            <p className="muted" style={{ margin: 0, lineHeight: 1.7 }}>Manage your activity and choose how you want to use Skiggo.</p>
+            <div className="workspace-eyebrow"><Sparkles size={13}/> YOUR PERSONAL WORKSPACE</div>
+            <h1>Good to see you, {firstName}.</h1>
+            <p>One account. Two ways to get things done.</p>
           </div>
-          <div style={{ display: "flex", gap: 8, alignItems: "center", padding: 5, background: "#eaf1eb", borderRadius: 13 }}>
-            <button type="button" onClick={() => void switchAccountType("customer")} disabled={switching} aria-pressed={accountType === "customer"} style={{ display: "inline-flex", alignItems: "center", gap: 7, border: 0, borderRadius: 9, padding: "11px 14px", background: accountType === "customer" ? "#fff" : "transparent", color: accountType === "customer" ? "var(--ink)" : "var(--muted)", boxShadow: accountType === "customer" ? "0 2px 8px #173b2410" : "none", fontWeight: 800, cursor: switching ? "wait" : "pointer" }}>
-              <UserRound size={16}/> Customer
-            </button>
-            <button type="button" onClick={() => void switchAccountType("provider")} disabled={switching} aria-pressed={accountType === "provider"} style={{ display: "inline-flex", alignItems: "center", gap: 7, border: 0, borderRadius: 9, padding: "11px 14px", background: accountType === "provider" ? "#fff" : "transparent", color: accountType === "provider" ? "var(--ink)" : "var(--muted)", boxShadow: accountType === "provider" ? "0 2px 8px #173b2410" : "none", fontWeight: 800, cursor: switching ? "wait" : "pointer" }}>
-              <BriefcaseBusiness size={16}/> Seller / Professional
-            </button>
-            {switching && <LoaderCircle size={16} className="muted"/>}
+          <div className="workspace-switch-wrap">
+            <span className="workspace-switch-label">I want to</span>
+            <div className="workspace-switch" role="group" aria-label="Choose workspace">
+              <button type="button" onClick={() => void switchAccountType("customer")} disabled={switching} aria-pressed={accountType === "customer"} className={accountType === "customer" ? "is-active" : ""}><UserRound size={16}/> Buy / Book</button>
+              <button type="button" onClick={() => void switchAccountType("provider")} disabled={switching} aria-pressed={accountType === "provider"} className={accountType === "provider" ? "is-active" : ""}><BriefcaseBusiness size={16}/> Sell / Offer</button>
+            </div>
+            {switching && <span className="workspace-switching"><LoaderCircle size={13}/> Switching workspace…</span>}
           </div>
-        </div>
+        </section>
 
-        {error && <p role="alert" style={{ padding: 13, borderRadius: 11, background: "#fff0ef", color: "#a12620", fontSize: 13 }}>{error}</p>}
-        {notice && <p role="status" style={{ padding: 13, borderRadius: 11, background: "#edf9f0", color: "#17603f", fontSize: 13 }}>{notice}</p>}
+        {error && <div className="workspace-alert workspace-alert-error" role="alert">{error}</div>}
+        {notice && <div className="workspace-alert workspace-alert-success" role="status"><Check size={16}/>{notice}</div>}
 
         {accountType === "customer" ? (
           <>
-            <div style={{ padding: "clamp(22px,4vw,34px)", borderRadius: 20, background: "linear-gradient(120deg,#173e27,#245b36)", color: "#fff", marginBottom: 20 }}>
-              <div style={{ fontSize: 11, fontWeight: 850, letterSpacing: ".13em", color: "#bde6c6" }}>CUSTOMER ACCOUNT</div>
-              <h2 style={{ fontSize: "clamp(1.45rem,3vw,2rem)", letterSpacing: "-.04em", margin: "10px 0 8px" }}>What can we help you get done?</h2>
-              <p style={{ margin: 0, color: "#e1efe4", lineHeight: 1.7, maxWidth: 650, fontSize: 14 }}>Browse service categories, post a request and manage the responses you receive from professionals.</p>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,245px),1fr))", gap: 14 }}>
-              <DashboardCard icon={<PlusCircle size={22}/>} title="Post a service request" description="Tell professionals what you need, where you need it and your expected budget." href="/requests/new" action="Create request"/>
-              <DashboardCard icon={<ClipboardList size={22}/>} title="My requests" description="Review your requests and keep track of their status and professional responses." href="/requests" action="View my requests"/>
-              <DashboardCard icon={<Compass size={22}/>} title="Explore services" description="Browse the service catalogue and find the right category for your job." href="/services" action="Browse services"/>
-            </div>
+            <section className="workspace-hero workspace-hero-buyer">
+              <div className="workspace-hero-copy">
+                <span className="workspace-kicker">BUYER WORKSPACE</span>
+                <h2>What do you need<br/>taken care of today?</h2>
+                <p>Find a local professional, share what you need and keep every request organised in one place.</p>
+                <Link href="/requests/new" className="workspace-primary-action">Post a request <ArrowRight size={16}/></Link>
+              </div>
+              <div className="workspace-hero-art" aria-hidden="true"><span className="workspace-orbit orbit-one"/><span className="workspace-orbit orbit-two"/><div className="workspace-art-tile tile-pin"><MapPin size={23}/><small>LOCAL HELP</small></div><div className="workspace-art-tile tile-package"><Package size={25}/><small>DELIVERY</small></div><div className="workspace-art-tile tile-car"><CarFront size={25}/><small>GET MOVING</small></div></div>
+            </section>
+            <div className="workspace-section-heading"><div><span>YOUR ACTIVITY</span><h2>Make your next move</h2></div><span className="workspace-section-note">Your account, all in one place</span></div>
+            <section className="workspace-action-grid">
+              <WorkspaceCard icon={<Plus size={20}/>} eyebrow="GET STARTED" title="Post a request" description="Describe the job, add your location and let professionals understand what you need." href="/requests/new" action="Create request" />
+              <WorkspaceCard icon={<ClipboardList size={20}/>} eyebrow="STAY IN CONTROL" title="My requests" description="Check the status of your requests and review professional responses." href="/requests" action="View requests" />
+              <WorkspaceCard icon={<Compass size={20}/>} eyebrow="DISCOVER" title="Explore services" description="Browse available skilled-service categories in the Skiggo marketplace." href="/services" action="Browse services" />
+            </section>
           </>
         ) : (
           <>
-            <div style={{ padding: "clamp(22px,4vw,34px)", borderRadius: 20, background: "linear-gradient(120deg,#173e27,#245b36)", color: "#fff", marginBottom: 20 }}>
-              <div style={{ fontSize: 11, fontWeight: 850, letterSpacing: ".13em", color: "#bde6c6" }}>PROFESSIONAL ACCOUNT</div>
-              <h2 style={{ fontSize: "clamp(1.45rem,3vw,2rem)", letterSpacing: "-.04em", margin: "10px 0 8px" }}>{providerProfile?.business_name || "Set up your professional profile"}</h2>
-              <p style={{ margin: 0, color: "#e1efe4", lineHeight: 1.7, maxWidth: 650, fontSize: 14 }}>
-                {providerReady ? "Your professional profile is saved. Complete verification before publishing services or sending quotes." : "Add your business details, experience and service area to start building your professional presence on Skiggo."}
-              </p>
-              <div style={{ display: "inline-flex", alignItems: "center", gap: 7, marginTop: 17, padding: "7px 11px", borderRadius: 30, background: "#ffffff1c", color: "#fff", fontSize: 12, fontWeight: 800, textTransform: "capitalize" }}>Profile status: {status.replace(/_/g, " ")}</div>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,245px),1fr))", gap: 14 }}>
-              <DashboardCard icon={<UserRound size={22}/>} title="Professional profile" description={providerReady ? "Review and update your business details and service area." : "Create the profile customers will use to understand your services."} href="/provider/onboarding" action={providerReady ? "Manage profile" : "Complete profile"}/>
-              <DashboardCard icon={<Wrench size={22}/>} title="My services" description="Create service listings, save drafts and manage published services." href="/provider/services" action="Manage services"/>
-              <DashboardCard icon={<ClipboardList size={22}/>} title="Customer requests" description="Review open jobs and respond when your professional profile is eligible." href="/provider/requests" action="View requests"/>
-            </div>
+            <section className="workspace-hero workspace-hero-seller">
+              <div className="workspace-hero-copy">
+                <span className="workspace-kicker">SELLER / PROFESSIONAL WORKSPACE</span>
+                <h2>{providerProfile?.business_name || "Turn your skills into opportunities."}</h2>
+                <p>{providerReady ? "Your professional profile is saved. Complete verification to unlock service publishing and customer quotes." : "Build your professional presence, list the services you offer and connect with customers around Onitsha."}</p>
+                <Link href="/provider/onboarding" className="workspace-primary-action"> {providerReady ? "Manage profile" : "Set up seller profile"} <ArrowRight size={16}/></Link>
+              </div>
+              <div className="workspace-seller-status"><div className="seller-status-icon"><ShieldCheck size={28}/></div><span>PROFILE STATUS</span><strong>{status.replace(/_/g, " ")}</strong><small>Verification is required before publishing or quoting.</small></div>
+            </section>
+            <div className="workspace-section-heading"><div><span>YOUR BUSINESS</span><h2>Manage your presence</h2></div><span className="workspace-section-note">Build trust. Win the right work.</span></div>
+            <section className="workspace-action-grid">
+              <WorkspaceCard icon={<UserRound size={20}/>} eyebrow="YOUR IDENTITY" title="Professional profile" description="Add your business name, experience, contact details and service area." href="/provider/onboarding" action={providerReady ? "Edit profile" : "Complete profile"} />
+              <WorkspaceCard icon={<Wrench size={20}/>} eyebrow="YOUR OFFERING" title="My services" description="Create service listings and manage the work you want customers to find." href="/provider/services" action="Manage services" />
+              <WorkspaceCard icon={<ClipboardList size={20}/>} eyebrow="NEW OPPORTUNITIES" title="Customer requests" description="Review customer needs and respond when your profile is eligible." href="/provider/requests" action="View opportunities" />
+            </section>
           </>
         )}
 
-        <div style={{ marginTop: 24, padding: 18, border: "1px solid var(--line)", borderRadius: 15, background: "#fff", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 15, flexWrap: "wrap" }}>
-          <div><strong style={{ fontSize: 14 }}>One Skiggo account. Customer and seller modes in one account.</strong><p className="muted" style={{ fontSize: 12, lineHeight: 1.6, margin: "5px 0 0" }}>Switch between customer and professional mode at any time. Professional verification is still required before you can publish services or quote on jobs.</p></div>
-          <Link href="/" style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--brand)", fontSize: 13, fontWeight: 800 }}>Visit Skiggo <ArrowRight size={15}/></Link>
-        </div>
-      </section>
+        <footer className="workspace-footer"><div><strong>Need a different view?</strong><p>Switch between buyer and seller at any time using the control above.</p></div><Link href="/">Back to Skiggo <ArrowUpRight size={15}/></Link></footer>
+      </div>
     </main>
   );
 }
 
-function DashboardCard({ icon, title, description, href, action }: { icon: React.ReactNode; title: string; description: string; href: string; action: string }) {
-  return (
-    <article style={{ border: "1px solid var(--line)", borderRadius: 17, padding: 22, background: "#fff", display: "flex", flexDirection: "column", minHeight: 220 }}>
-      <span style={{ width: 45, height: 45, display: "grid", placeItems: "center", borderRadius: 13, background: "#eaf7ee", color: "var(--brand)", marginBottom: 17 }}>{icon}</span>
-      <h3 style={{ fontSize: 17, margin: "0 0 8px", letterSpacing: "-.02em" }}>{title}</h3>
-      <p className="muted" style={{ fontSize: 13, lineHeight: 1.7, margin: "0 0 18px" }}>{description}</p>
-      <Link href={href} className="btn btn-outline" style={{ marginTop: "auto", minHeight: 40, justifyContent: "center" }}>{action} <ArrowRight size={15}/></Link>
-    </article>
-  );
+function WorkspaceCard({ icon, eyebrow, title, description, href, action }: { icon: React.ReactNode; eyebrow: string; title: string; description: string; href: string; action: string }) {
+  return <article className="workspace-card"><span className="workspace-card-icon">{icon}</span><span className="workspace-card-eyebrow">{eyebrow}</span><h3>{title}</h3><p>{description}</p><Link href={href}>{action}<ChevronRight size={16}/></Link></article>;
 }
