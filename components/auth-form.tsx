@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2, LockKeyhole, Mail, UserRound } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import SkiggoBrand from "@/components/skiggo-brand";
 
 type AuthFormProps = {
   mode: "sign-in" | "sign-up";
@@ -75,10 +76,7 @@ export default function AuthForm({ mode, initialAccountType = "customer", initia
     <main style={{ minHeight: "100vh", display: "grid", gridTemplateRows: "auto 1fr", background: "radial-gradient(ellipse at 85% 8%, #d9f5e5 0%, transparent 38%), #f8fbf8" }}>
       <header style={{ padding: "20px 0" }}>
         <div className="container">
-          <Link href="/" aria-label="Skiggo home" style={{ display: "inline-flex", alignItems: "center", gap: 10, fontWeight: 900, fontSize: 24, letterSpacing: "-1px" }}>
-            <span style={{ display: "grid", placeItems: "center", width: 36, height: 36, background: "var(--brand)", color: "#fff", borderRadius: 11 }}>S</span>
-            skiggo<span style={{ color: "var(--brand)", fontSize: 11, letterSpacing: 0, alignSelf: "end", marginBottom: 4 }}>GET IT DONE.</span>
-          </Link>
+          <SkiggoBrand tagline="GET IT DONE." />
         </div>
       </header>
       <section className="container" style={{ display: "grid", placeItems: "center", paddingBlock: "25px 60px" }}>
