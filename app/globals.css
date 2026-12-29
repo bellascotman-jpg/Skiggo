@@ -448,3 +448,15 @@ body { font-family:"Inter",Arial,sans-serif; color:#1e4927; }
 .workspace-footer>a{display:inline-flex;align-items:center;gap:5px;color:#286044;font-size:11px;font-weight:850}
 @media(max-width:760px){.workspace-header-inner{width:calc(100% - 32px);min-height:66px}.workspace-email{display:none}.workspace-header-actions{gap:10px}.workspace-main{width:calc(100% - 32px);padding:32px 0 48px}.workspace-welcome{align-items:stretch;flex-direction:column;gap:20px}.workspace-switch-wrap{align-items:stretch}.workspace-switch{width:100%}.workspace-switch button{flex:1;padding:0 9px;font-size:11px}.workspace-hero{min-height:0;flex-direction:column;align-items:stretch;gap:8px;padding:27px 23px}.workspace-hero-art{align-self:center;flex-basis:auto;width:100%;max-width:320px;height:190px;margin-top:5px}.workspace-seller-status{width:100%;margin-top:12px}.workspace-action-grid{grid-template-columns:1fr}.workspace-card{min-height:210px}.workspace-section-heading{align-items:flex-start;flex-direction:column}.workspace-section-note{display:none}.workspace-footer{align-items:flex-start;flex-direction:column}.workspace-home-link{display:none}}
 @media(min-width:761px) and (max-width:980px){.workspace-hero-art{flex-basis:250px;transform:scale(.85);transform-origin:center right}.workspace-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Skiggo identity: interlocking two-tone S */
+.skiggo-logo{display:inline-flex;align-items:center;gap:9px;text-decoration:none;flex-shrink:0}
+.skiggo-logo-symbol{display:block;width:39px;height:43px;flex:0 0 auto;overflow:visible}
+.skiggo-logo-copy{display:flex;flex-direction:column;gap:4px;line-height:1}
+.skiggo-logo-copy strong{font-family:Inter,Arial,sans-serif;font-size:23px;font-weight:850;letter-spacing:-.065em;color:#174b35}
+.skiggo-logo-copy small{font-family:Inter,Arial,sans-serif;font-size:7px;font-weight:850;letter-spacing:.13em;color:#638171;white-space:nowrap}
+.workspace-brand .skiggo-logo-symbol{width:38px;height:42px}
+.workspace-brand .skiggo-logo-copy strong{font-size:22px}
+.workspace-brand .skiggo-logo-copy small{font-size:7px}
+@media(max-width:480px){.site-brand .skiggo-logo-symbol{width:34px;height:38px}.site-brand .skiggo-logo-copy strong{font-size:21px}.site-brand .skiggo-logo-copy small{font-size:6px;letter-spacing:.1em}}
