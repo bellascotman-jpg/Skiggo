@@ -7,7 +7,7 @@ import {
   ArrowRight, ArrowUpRight, BriefcaseBusiness, Check, ChevronRight,
   ClipboardList, Compass, LoaderCircle, Plus, ShieldCheck, Sparkles,
   UserRound, Wrench, MapPin, Package, CarFront, Utensils, ShoppingBasket,
-  Home, ClipboardCheck, Clock3, Search, Bike, Store, WalletCards,
+  Home, ClipboardCheck, Clock3, Search ,
 } from "lucide-react";
 import SignOutButton from "@/components/sign-out-button";
 import { changeWorkspaceMode } from "@/app/dashboard/actions";
