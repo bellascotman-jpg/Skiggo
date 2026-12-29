@@ -3,7 +3,6 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import WorkspaceDashboard from "@/components/workspace-dashboard";
 import { auth, authDatabasePool, isBetterAuthConfigured } from "@/lib/auth";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Your workspace",
@@ -37,12 +36,14 @@ export default async function DashboardPage() {
     );
   }
 
-  const supabase = await createSupabaseServerClient();
-  const { data: providerProfile } = await supabase
-    .from("provider_profiles")
-    .select("business_name,verification_status")
-    .eq("id", session.user.id)
-    .maybeSingle();
+  const providerResult = await authDatabasePool.query<{
+    business_name: string;
+    verification_status: "pending" | "verified" | "rejected" | "suspended";
+  }>(
+    "select business_name, verification_status from public.provider_profiles where id = $1::uuid limit 1",
+    [session.user.id],
+  );
+  const providerProfile = providerResult.rows[0] ?? null;
 
   return (
     <WorkspaceDashboard
