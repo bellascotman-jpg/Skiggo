@@ -109,7 +109,7 @@ export default function LocationMap({ compact = false }: { compact?: boolean }) 
       mapInstance = L.map(mapElement.current, { scrollWheelZoom: false, zoomControl: true });
       mapRef.current = mapInstance;
       mapInstance.setView([6.1435, 6.7805], 14);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 19,
       }).addTo(mapInstance);
