@@ -5,6 +5,7 @@ import {
   WalletCards, Users, Sparkles
 } from "lucide-react";
 import LocationMap from "@/components/location-map";
+import SkiggoBrand from "@/components/skiggo-brand";
 
 const services = [
   { number: "01", name: "Keke rides", detail: "Keke journeys are part of Skiggo’s planned mobility rollout in Onitsha.", icon: Truck, tag: "Mobility rollout", href: "/auth/sign-up?type=customer", tone: "mint", action: "Create customer account" },
@@ -31,7 +32,7 @@ export default function HomePage() {
       <div className="launch-strip"><span><i/> STARTING IN ONITSHA, ANAMBRA</span><span>Local services, connected in one place <ArrowUpRight size={13}/></span></div>
       <header className="site-header">
         <div className="site-header-inner">
-          <Link href="/" className="site-brand" aria-label="Skiggo home"><span className="site-brand-mark">S</span><span>skiggo<small>MOVE. SEND. GET IT DONE.</small></span></Link>
+          <SkiggoBrand className="site-brand" />
           <nav className="site-nav" aria-label="Main navigation">
             <Link href="#services">Services</Link><Link href="#how-it-works">How it works</Link><Link href="#locations">Locations</Link><Link href="#providers">For providers</Link>
           </nav>
