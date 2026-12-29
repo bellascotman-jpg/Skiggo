@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import {
   ArrowRight, ArrowUpRight, BriefcaseBusiness, Check, ChevronRight,
   ClipboardList, Compass, LoaderCircle, Plus, ShieldCheck, Sparkles,
-  UserRound, Wrench, MapPin, Package, CarFront,
+  UserRound, Wrench, MapPin, Package, CarFront, Utensils, ShoppingBasket,
+  Home, ClipboardCheck, Clock3, Search, Bike, Store, WalletCards,
 } from "lucide-react";
 import SignOutButton from "@/components/sign-out-button";
 import { changeWorkspaceMode } from "@/app/dashboard/actions";
@@ -19,6 +20,17 @@ type Props = {
   initialAccountType: AccountType;
   providerProfile: { business_name: string; verification_status: "pending" | "verified" | "rejected" | "suspended" } | null;
 };
+
+const customerServices = [
+  { title: "Food", detail: "Restaurants, fast food and local kitchens.", icon: Utensils, state: "coming", label: "In development" },
+  { title: "Groceries", detail: "Everyday essentials from nearby shops.", icon: ShoppingBasket, state: "coming", label: "In development" },
+  { title: "Rides", detail: "Keke and car journeys around Onitsha.", icon: CarFront, state: "coming", label: "Planned rollout" },
+  { title: "Send a parcel", detail: "Local pickup and delivery for packages.", icon: Package, state: "coming", label: "Planned rollout" },
+  { title: "Home services", detail: "Repairs, cleaning and household help.", icon: Home, state: "live", label: "Browse professionals", href: "/services" },
+  { title: "Errands", detail: "Help with local everyday tasks.", icon: ClipboardCheck, state: "coming", label: "In development" },
+  { title: "Personal services", detail: "Beauty, tailoring and other skilled work.", icon: UserRound, state: "live", label: "Browse professionals", href: "/services" },
+  { title: "Explore all services", detail: "See real published professional listings.", icon: Compass, state: "live", label: "Explore marketplace", href: "/services" },
+] as const;
 
 export default function WorkspaceDashboard({ email, fullName, initialAccountType, providerProfile }: Props) {
   const router = useRouter();
@@ -38,7 +50,7 @@ export default function WorkspaceDashboard({ email, fullName, initialAccountType
       setAccountType(next);
       setNotice(next === "provider"
         ? "Seller workspace is active. Finish your professional profile to start offering services."
-        : "Buyer workspace is active. You can now explore services and manage requests.");
+        : "Buyer workspace is active. Explore the marketplace and manage your requests.");
       router.refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "We couldn't switch workspace. Please try again.");
@@ -47,7 +59,7 @@ export default function WorkspaceDashboard({ email, fullName, initialAccountType
     }
   }
 
-  const firstName = fullName.trim().split(/\s+/)[0] || "there";
+  const firstName = fullName.trim().split(/\\s+/)[0] || "there";
   const providerReady = Boolean(providerProfile);
   const status = providerProfile?.verification_status ?? "not started";
 
@@ -65,10 +77,10 @@ export default function WorkspaceDashboard({ email, fullName, initialAccountType
           <div>
             <div className="workspace-eyebrow"><Sparkles size={13}/> YOUR PERSONAL WORKSPACE</div>
             <h1>Good to see you, {firstName}.</h1>
-            <p>One account. Two ways to get things done.</p>
+            <p>One account for the services and opportunities that keep your day moving.</p>
           </div>
           <div className="workspace-switch-wrap">
-            <span className="workspace-switch-label">I want to</span>
+            <span className="workspace-switch-label">Workspace</span>
             <div className="workspace-switch" role="group" aria-label="Choose workspace">
               <button type="button" onClick={() => void switchAccountType("customer")} disabled={switching} aria-pressed={accountType === "customer"} className={accountType === "customer" ? "is-active" : ""}><UserRound size={16}/> Buy / Book</button>
               <button type="button" onClick={() => void switchAccountType("provider")} disabled={switching} aria-pressed={accountType === "provider"} className={accountType === "provider" ? "is-active" : ""}><BriefcaseBusiness size={16}/> Sell / Offer</button>
@@ -82,20 +94,43 @@ export default function WorkspaceDashboard({ email, fullName, initialAccountType
 
         {accountType === "customer" ? (
           <>
-            <section className="workspace-hero workspace-hero-buyer">
-              <div className="workspace-hero-copy">
-                <span className="workspace-kicker">BUYER WORKSPACE</span>
-                <h2>What do you need<br/>taken care of today?</h2>
-                <p>Find a local professional, share what you need and keep every request organised in one place.</p>
-                <Link href="/requests/new" className="workspace-primary-action">Post a request <ArrowRight size={16}/></Link>
+            <section className="marketplace-intro">
+              <div className="marketplace-intro-copy">
+                <span className="marketplace-kicker"><MapPin size={13}/> ONITSHA, ANAMBRA</span>
+                <h2>What do you need<br/>today?</h2>
+                <p>Discover local services, make a request and keep track of everything from one place.</p>
+                <div className="marketplace-intro-actions">
+                  <Link href="/services" className="marketplace-primary">Explore services <ArrowRight size={16}/></Link>
+                  <Link href="/requests/new" className="marketplace-secondary">Post a request <ArrowUpRight size={15}/></Link>
+                </div>
               </div>
-              <div className="workspace-hero-art" aria-hidden="true"><span className="workspace-orbit orbit-one"/><span className="workspace-orbit orbit-two"/><div className="workspace-art-tile tile-pin"><MapPin size={23}/><small>LOCAL HELP</small></div><div className="workspace-art-tile tile-package"><Package size={25}/><small>DELIVERY</small></div><div className="workspace-art-tile tile-car"><CarFront size={25}/><small>GET MOVING</small></div></div>
+              <div className="marketplace-intro-side">
+                <div className="marketplace-search-visual"><Search size={18}/><span>What are you looking for?</span><span className="search-visual-button"><ArrowRight size={16}/></span></div>
+                <div className="marketplace-trust-note"><ShieldCheck size={20}/><span><strong>Built around trust</strong><small>Clear requests and real provider records. No invented listings.</small></span></div>
+                <div className="marketplace-location-note"><MapPin size={17}/><span><strong>Starting in Onitsha</strong><small>Local-first discovery and service workflows.</small></span></div>
+              </div>
             </section>
-            <div className="workspace-section-heading"><div><span>YOUR ACTIVITY</span><h2>Make your next move</h2></div><span className="workspace-section-note">Your account, all in one place</span></div>
-            <section className="workspace-action-grid">
-              <WorkspaceCard icon={<Plus size={20}/>} eyebrow="GET STARTED" title="Post a request" description="Describe the job, add your location and let professionals understand what you need." href="/requests/new" action="Create request" />
-              <WorkspaceCard icon={<ClipboardList size={20}/>} eyebrow="STAY IN CONTROL" title="My requests" description="Check the status of your requests and review professional responses." href="/requests" action="View requests" />
-              <WorkspaceCard icon={<Compass size={20}/>} eyebrow="DISCOVER" title="Explore services" description="Browse available skilled-service categories in the Skiggo marketplace." href="/services" action="Browse services" />
+
+            <section className="marketplace-section">
+              <div className="marketplace-section-heading">
+                <div><span>THE SKIGGO MARKETPLACE</span><h2>Everyday services</h2><p>Choose a category to see what is available now and what is being built next.</p></div>
+                <Link href="/services" className="marketplace-view-all">View live services <ArrowUpRight size={15}/></Link>
+              </div>
+              <div className="marketplace-category-grid">
+                {customerServices.map(({title,detail,icon:Icon,state,label,...rest}) => {
+                  const href = "href" in rest ? rest.href : undefined;
+                  const content = <><span className="marketplace-category-icon"><Icon size={21}/></span><span className="marketplace-category-copy"><strong>{title}</strong><small>{detail}</small></span><span className={state === "live" ? "marketplace-category-status is-live" : "marketplace-category-status"}>{state === "live" ? <><span className="status-dot"/> Available</> : label}</span>{state === "live" && <ChevronRight size={17} className="marketplace-category-arrow"/>}</>;
+                  return href
+                    ? <Link href={href} className="marketplace-category-card" key={title}>{content}</Link>
+                    : <article className="marketplace-category-card is-disabled" key={title} aria-label={title + ": " + label}>{content}</article>;
+                })}
+              </div>
+              <p className="marketplace-integrity-note"><Clock3 size={14}/> Categories marked in development are not accepting orders yet. They will only be activated after their real merchant, fulfilment and payment workflows are ready.</p>
+            </section>
+
+            <section className="marketplace-next-grid">
+              <article className="marketplace-next-card marketplace-next-primary"><span className="marketplace-next-icon"><Plus size={19}/></span><div><span>NEED SOMETHING SPECIFIC?</span><h3>Post a service request</h3><p>Explain the task, add your location and receive responses from eligible professionals.</p><Link href="/requests/new">Create a request <ArrowRight size={15}/></Link></div></article>
+              <article className="marketplace-next-card"><span className="marketplace-next-icon"><ClipboardList size={19}/></span><div><span>YOUR ACTIVITY</span><h3>Manage your requests</h3><p>Keep an eye on the service requests you have already submitted.</p><Link href="/requests">View my requests <ArrowRight size={15}/></Link></div></article>
             </section>
           </>
         ) : (
@@ -105,7 +140,7 @@ export default function WorkspaceDashboard({ email, fullName, initialAccountType
                 <span className="workspace-kicker">SELLER / PROFESSIONAL WORKSPACE</span>
                 <h2>{providerProfile?.business_name || "Turn your skills into opportunities."}</h2>
                 <p>{providerReady ? "Your professional profile is saved. Complete verification to unlock service publishing and customer quotes." : "Build your professional presence, list the services you offer and connect with customers around Onitsha."}</p>
-                <Link href="/provider/onboarding" className="workspace-primary-action"> {providerReady ? "Manage profile" : "Set up seller profile"} <ArrowRight size={16}/></Link>
+                <Link href="/provider/onboarding" className="workspace-primary-action">{providerReady ? "Manage profile" : "Set up seller profile"} <ArrowRight size={16}/></Link>
               </div>
               <div className="workspace-seller-status"><div className="seller-status-icon"><ShieldCheck size={28}/></div><span>PROFILE STATUS</span><strong>{status.replace(/_/g, " ")}</strong><small>Verification is required before publishing or quoting.</small></div>
             </section>
@@ -118,7 +153,7 @@ export default function WorkspaceDashboard({ email, fullName, initialAccountType
           </>
         )}
 
-        <footer className="workspace-footer"><div><strong>Need a different view?</strong><p>Switch between buyer and seller at any time using the control above.</p></div><Link href="/">Back to Skiggo <ArrowUpRight size={15}/></Link></footer>
+        <footer className="workspace-footer"><div><strong>Skiggo · Your local life, connected.</strong><p>Service availability is shown honestly and only enabled when the workflow is ready.</p></div><Link href="/">Back to Skiggo <ArrowUpRight size={15}/></Link></footer>
       </div>
     </main>
   );
