@@ -22,7 +22,7 @@ const databaseConnectionString = (() => {
 })();
 
 export const isBetterAuthConfigured = () => Boolean(
-  (process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL) && process.env.BETTER_AUTH_SECRET
+  (process.env.SKIGGO_DATABASE_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL) && process.env.BETTER_AUTH_SECRET
 );
 
 const pool = new Pool({
