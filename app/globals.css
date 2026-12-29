@@ -561,3 +561,15 @@ a.marketplace-category-card:hover{transform:translateY(-3px);border-color:#bfd5c
 .inbox-list-item strong{font-size:12px;color:#20372a}
 .inbox-list-item small{display:block;margin-top:5px;color:#87938a;font-size:9px}
 @media(max-width:600px){.inbox-header{padding:17px}.inbox-header strong{display:none}.inbox-thread{margin:20px auto}.inbox-thread-heading{padding:19px}}
+
+
+/* Skiggo identity: interlocking two-tone S */
+.skiggo-logo{display:inline-flex;align-items:center;gap:9px;text-decoration:none;flex-shrink:0}
+.skiggo-logo-symbol{display:block;width:39px;height:43px;flex:0 0 auto;overflow:visible}
+.skiggo-logo-copy{display:flex;flex-direction:column;gap:4px;line-height:1}
+.skiggo-logo-copy strong{font-family:Inter,Arial,sans-serif;font-size:23px;font-weight:850;letter-spacing:-.065em;color:#174b35}
+.skiggo-logo-copy small{font-family:Inter,Arial,sans-serif;font-size:7px;font-weight:850;letter-spacing:.13em;color:#638171;white-space:nowrap}
+.workspace-brand .skiggo-logo-symbol{width:38px;height:42px}
+.workspace-brand .skiggo-logo-copy strong{font-size:22px}
+.workspace-brand .skiggo-logo-copy small{font-size:7px}
+@media(max-width:480px){.site-brand .skiggo-logo-symbol{width:34px;height:38px}.site-brand .skiggo-logo-copy strong{font-size:21px}.site-brand .skiggo-logo-copy small{font-size:6px;letter-spacing:.1em}}
