@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import WorkspaceDashboard from "@/components/workspace-dashboard";
-import { auth, isBetterAuthConfigured } from "@/lib/auth";
+import { auth, authDatabasePool, isBetterAuthConfigured } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -15,14 +15,20 @@ export default async function DashboardPage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/auth/sign-in?next=%2Fdashboard");
 
-  const supabase = await createSupabaseServerClient();
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("full_name,account_type")
-    .eq("id", session.user.id)
-    .maybeSingle();
+  // The Better Auth session is the identity authority. Read the matching
+  // profile through the restricted server DB role using that verified UUID.
+  // This avoids relying on a second Supabase JWT/RLS round-trip to render the
+  // first authenticated page.
+  const profileResult = await authDatabasePool.query<{
+    full_name: string | null;
+    account_type: string | null;
+  }>(
+    "select full_name, account_type from public.profiles where id = $1::uuid limit 1",
+    [session.user.id],
+  );
+  const profile = profileResult.rows[0];
 
-  if (profileError || !profile) {
+  if (!profile) {
     return (
       <main className="container" style={{ padding: "70px 0" }}>
         <h1>We couldn’t load your account profile.</h1>
@@ -31,6 +37,7 @@ export default async function DashboardPage() {
     );
   }
 
+  const supabase = await createSupabaseServerClient();
   const { data: providerProfile } = await supabase
     .from("provider_profiles")
     .select("business_name,verification_status")
