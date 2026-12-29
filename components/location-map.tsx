@@ -76,8 +76,7 @@ export default function LocationMap({ compact = false }: { compact?: boolean }) 
       const result = results.features?.find((feature) => {
         const [longitude, latitude] = feature.geometry?.coordinates ?? [NaN, NaN];
         const properties = feature.properties ?? {};
-        return properties.countrycode === "NG"
-          && longitude >= 6.70 && longitude <= 6.90
+        return longitude >= 6.70 && longitude <= 6.90
           && latitude >= 6.05 && latitude <= 6.23;
       });
       if (!result?.geometry?.coordinates) throw new Error("We couldn't find that place in the Onitsha area. Try a nearby landmark or street name.");
