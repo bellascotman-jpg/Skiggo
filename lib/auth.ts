@@ -11,7 +11,7 @@ const productionOrigin = "https://skiggo.vercel.app";
 const baseURL = process.env.BETTER_AUTH_URL || productionOrigin;
 // Supabase's Vercel integration already provides POSTGRES_URL in Production.
 // Prefer an explicitly configured DATABASE_URL, then the managed pooler URL.
-const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL || "postgresql://unconfigured:unconfigured@127.0.0.1:5432/unconfigured";
+const databaseUrl = process.env.SKIGGO_DATABASE_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL || "postgresql://unconfigured:unconfigured@127.0.0.1:5432/unconfigured";
 // Supabase's pooler presents a certificate chain that Node's default pg URL
 // parser treats as verify-full for sslmode=require. Keep TLS encryption while
 // applying libpq's documented "require" semantics (no CA verification).
