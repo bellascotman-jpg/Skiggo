@@ -14,18 +14,50 @@ export default async function DashboardPage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/auth/sign-in?next=%2Fdashboard");
 
-  // The Better Auth session is the identity authority. Read the matching
-  // profile through the restricted server DB role using that verified UUID.
-  // This avoids relying on a second Supabase JWT/RLS round-trip to render the
-  // first authenticated page.
-  const profileResult = await authDatabasePool.query<{
-    full_name: string | null;
-    account_type: string | null;
-  }>(
-    "select full_name, account_type from public.profiles where id = $1::uuid limit 1",
-    [session.user.id],
-  );
-  const profile = profileResult.rows[0];
+  // The session is verified by Better Auth before the database transaction.
+  // Set a transaction-local identity claim so the restricted DB role can read
+  // only this member's own profile rows under RLS.
+  const client = await authDatabasePool.connect();
+  let profile: { full_name: string | null; account_type: string | null } | undefined;
+  let providerProfile: {
+    business_name: string;
+    verification_status: "pending" | "verified" | "rejected" | "suspended";
+  } | null = null;
+
+  try {
+    await client.query("begin");
+    await client.query(
+      "select set_config('app.skiggo_user_id', $1, true)",
+      [session.user.id],
+    );
+
+    const profileResult = await client.query<{
+      full_name: string | null;
+      account_type: string | null;
+    }>(
+      "select full_name, account_type from public.profiles where id = $1::uuid limit 1",
+      [session.user.id],
+    );
+    profile = profileResult.rows[0];
+
+    if (profile) {
+      const providerResult = await client.query<{
+        business_name: string;
+        verification_status: "pending" | "verified" | "rejected" | "suspended";
+      }>(
+        "select business_name, verification_status from public.provider_profiles where id = $1::uuid limit 1",
+        [session.user.id],
+      );
+      providerProfile = providerResult.rows[0] ?? null;
+    }
+
+    await client.query("commit");
+  } catch (error) {
+    await client.query("rollback").catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+  }
 
   if (!profile) {
     return (
@@ -35,15 +67,6 @@ export default async function DashboardPage() {
       </main>
     );
   }
-
-  const providerResult = await authDatabasePool.query<{
-    business_name: string;
-    verification_status: "pending" | "verified" | "rejected" | "suspended";
-  }>(
-    "select business_name, verification_status from public.provider_profiles where id = $1::uuid limit 1",
-    [session.user.id],
-  );
-  const providerProfile = providerResult.rows[0] ?? null;
 
   return (
     <WorkspaceDashboard
