@@ -10,6 +10,7 @@ import {
   Home, ClipboardCheck, Clock3, Search ,
 } from "lucide-react";
 import SignOutButton from "@/components/sign-out-button";
+import SkiggoBrand from "@/components/skiggo-brand";
 import { changeWorkspaceMode } from "@/app/dashboard/actions";
 
 type AccountType = "customer" | "provider";
@@ -68,7 +69,7 @@ export default function WorkspaceDashboard({ email, fullName, initialAccountType
     <main className="workspace-page">
       <header className="workspace-header">
         <div className="workspace-header-inner">
-          <Link href="/" className="workspace-brand"><span className="workspace-brand-mark">S</span><span>skiggo<small>YOUR LOCAL LIFE, CONNECTED</small></span></Link>
+          <SkiggoBrand className="workspace-brand" tagline="YOUR LOCAL LIFE, CONNECTED" />
           <div className="workspace-header-actions"><span className="workspace-email">{email}</span><Link href="/" className="workspace-home-link">Explore Skiggo <ArrowUpRight size={15}/></Link><SignOutButton /></div>
         </div>
       </header>
