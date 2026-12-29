@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { auth, authDatabasePool } from "@/lib/auth";
 
 export async function createMarketplaceTask(formData: FormData) {
@@ -62,11 +63,38 @@ export async function applyToMarketplaceTask(formData: FormData) {
   if (target.poster_id === session.user.id) throw new Error("You cannot apply to your own task.");
   if (target.budget_mode === "offers" && !amount) throw new Error("This task asks applicants to submit a price.");
 
-  await authDatabasePool.query(
-    `insert into public.task_applications(task_id, applicant_id, proposal, proposed_amount_minor)
-     values ($1::uuid, $2::uuid, $3, $4)`,
-    [taskId, session.user.id, proposal, amount],
-  );
+  const client = await authDatabasePool.connect();
+  let conversationId = "";
+  try {
+    await client.query("begin");
+    const application = await client.query<{ id: string }>(
+      `insert into public.task_applications(task_id, applicant_id, proposal, proposed_amount_minor)
+       values ($1::uuid, $2::uuid, $3, $4) returning id`,
+      [taskId, session.user.id, proposal, amount],
+    );
+    const conversation = await client.query<{ id: string }>(
+      `insert into public.conversations(conversation_type, subject, task_id, created_by)
+       values ('task', 'Task application discussion', $1::uuid, $2::uuid) returning id`,
+      [taskId, session.user.id],
+    );
+    conversationId = conversation.rows[0].id;
+    await client.query(
+      `insert into public.conversation_participants(conversation_id, user_id)
+       values ($1::uuid, $2::uuid), ($1::uuid, $3::uuid)`,
+      [conversationId, target.poster_id, session.user.id],
+    );
+    await client.query(
+      "update public.task_applications set conversation_id = $2::uuid where id = $1::uuid",
+      [application.rows[0].id, conversationId],
+    );
+    await client.query("commit");
+  } catch (error) {
+    await client.query("rollback");
+    throw error;
+  } finally {
+    client.release();
+  }
 
   revalidatePath("/tasks");
+  redirect(`/inbox/${conversationId}`);
 }
