@@ -12,13 +12,21 @@ const baseURL = process.env.BETTER_AUTH_URL || productionOrigin;
 // Supabase's Vercel integration already provides POSTGRES_URL in Production.
 // Prefer an explicitly configured DATABASE_URL, then the managed pooler URL.
 const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL || "postgresql://unconfigured:unconfigured@127.0.0.1:5432/unconfigured";
+// Supabase's pooler presents a certificate chain that Node's default pg URL
+// parser treats as verify-full for sslmode=require. Keep TLS encryption while
+// applying libpq's documented "require" semantics (no CA verification).
+const databaseConnectionString = (() => {
+  const url = new URL(databaseUrl);
+  url.searchParams.set("uselibpqcompat", "true");
+  return url.toString();
+})();
 
 export const isBetterAuthConfigured = () => Boolean(
   (process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL) && process.env.BETTER_AUTH_SECRET
 );
 
 const pool = new Pool({
-  connectionString: databaseUrl,
+  connectionString: databaseConnectionString,
   max: 1,
   idleTimeoutMillis: 10_000,
   connectionTimeoutMillis: 5_000,
