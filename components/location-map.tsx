@@ -63,23 +63,34 @@ export default function LocationMap({ compact = false }: { compact?: boolean }) 
     setMapError("");
     try {
       const params = new URLSearchParams({
-        format: "jsonv2",
         q: query + ", Onitsha, Anambra, Nigeria",
-        countrycodes: "ng",
-        limit: "1",
-        viewbox: "6.73,6.21,6.90,6.07",
-        bounded: "1",
+        lat: "6.1435",
+        lon: "6.7805",
+        limit: "5",
       });
-      const response = await fetch("https://nominatim.openstreetmap.org/search?" + params.toString(), {
-        headers: { Accept: "application/json" },
+      const response = await fetch("https://photon.komoot.io/api/?" + params.toString(), {
+        headers: { Accept: "application/geo+json" },
       });
       if (!response.ok) throw new Error("Location search is temporarily unavailable. Please try again.");
-      const results = await response.json() as Array<{ lat: string; lon: string; display_name: string }>;
-      if (!results.length) throw new Error("We couldn't find that place in the Onitsha area. Try a nearby landmark or street name.");
-      const result = results[0];
-      const coords: Coordinates = [Number(result.lat), Number(result.lon)];
-      if (!Number.isFinite(coords[0]) || !Number.isFinite(coords[1])) throw new Error("That location could not be mapped.");
-      focusLocation(result.display_name.split(",").slice(0, 2).join(", "), coords);
+      const results = await response.json() as {
+        features?: Array<{
+          geometry?: { coordinates?: [number, number] };
+          properties?: { name?: string; city?: string; district?: string; state?: string; country?: string; countrycode?: string };
+        }>;
+      };
+      const result = results.features?.find((feature) => {
+        const [longitude, latitude] = feature.geometry?.coordinates ?? [NaN, NaN];
+        const properties = feature.properties ?? {};
+        return properties.countrycode === "NG"
+          && longitude >= 6.70 && longitude <= 6.90
+          && latitude >= 6.05 && latitude <= 6.23;
+      });
+      if (!result?.geometry?.coordinates) throw new Error("We couldn't find that place in the Onitsha area. Try a nearby landmark or street name.");
+      const [longitude, latitude] = result.geometry.coordinates;
+      const coords: Coordinates = [latitude, longitude];
+      const label = [result.properties?.name, result.properties?.district, result.properties?.city]
+        .filter(Boolean).slice(0, 2).join(", ") || query;
+      focusLocation(label, coords);
     } catch (error) {
       setMapError(error instanceof Error ? error.message : "Unable to find that location.");
     } finally {
