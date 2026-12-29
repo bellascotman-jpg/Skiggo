@@ -47,7 +47,7 @@ export default function WorkspaceDashboard({ email, fullName, initialAccountType
     }
   }
 
-  const firstName = fullName.trim().split(/\\s+/)[0] || "there";
+  const firstName = fullName.trim().split(/\s+/)[0] || "there";
   const providerReady = Boolean(providerProfile);
   const status = providerProfile?.verification_status ?? "not started";
 
