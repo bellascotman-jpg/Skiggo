@@ -497,3 +497,41 @@ a.marketplace-category-card:hover{transform:translateY(-3px);border-color:#bfd5c
 .marketplace-next-card a{display:inline-flex;align-items:center;gap:6px;color:#286044;font-size:10px;font-weight:900}
 @media(max-width:900px){.marketplace-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.marketplace-intro{grid-template-columns:1fr .9fr;gap:20px}}
 @media(max-width:650px){.marketplace-intro{grid-template-columns:1fr;gap:23px;padding:27px 22px}.marketplace-intro-side{justify-self:stretch;max-width:none}.marketplace-category-grid{gap:9px}.marketplace-category-card{min-height:170px;padding:13px}.marketplace-category-copy strong{font-size:12px}.marketplace-category-copy small{font-size:9px}.marketplace-next-grid{grid-template-columns:1fr}.marketplace-section-heading{align-items:flex-start;flex-direction:column}.marketplace-view-all{margin-top:-8px}}
+
+
+/* Task Market */
+.task-market-page{min-height:100vh;background:#f6f8f6;color:#20372a;padding:0 0 70px}
+.task-market-header{display:flex;align-items:center;justify-content:space-between;max-width:1180px;margin:auto;padding:22px 24px;border-bottom:1px solid #e3eae5;font-size:10px;font-weight:900;letter-spacing:.13em;color:#6d8375}
+.task-market-brand{font-size:12px;letter-spacing:0;color:#286044}
+.task-market-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;max-width:1180px;margin:42px auto 28px;padding:0 24px}
+.task-market-eyebrow{color:#789083;font-size:9px;font-weight:900;letter-spacing:.15em}
+.task-market-hero h1{margin:12px 0;font-size:clamp(40px,6vw,64px);line-height:.98;letter-spacing:-.075em;color:#173b2b}
+.task-market-hero p{max-width:580px;color:#75847a;font-size:13px;line-height:1.8}
+.task-market-hero-note{display:flex;flex-direction:column;gap:8px;max-width:280px;padding:18px;border:1px solid #dce8de;border-radius:14px;background:#edf5ef}
+.task-market-hero-note strong{font-size:12px;color:#24583a}
+.task-market-hero-note span{font-size:10px;line-height:1.7;color:#728277}
+.task-market-layout{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr);gap:20px;max-width:1180px;margin:auto;padding:0 24px}
+.task-market-post,.task-market-card,.task-market-empty{padding:22px;border:1px solid #e0e9e2;border-radius:17px;background:#fff;box-shadow:0 8px 25px #163b2908}
+.task-market-post h2,.task-market-list-heading h2{margin:7px 0 18px;font-size:23px;letter-spacing:-.05em}
+.task-market-form{display:grid;gap:13px}
+.task-market-form label{display:grid;gap:6px;color:#53675a;font-size:10px;font-weight:800}
+.task-market-form input,.task-market-form textarea,.task-market-form select,.task-market-apply input,.task-market-apply textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid #dce6de;border-radius:9px;background:#fbfcfb;color:#20372a;font:inherit;font-size:11px;outline:none}
+.task-market-form input:focus,.task-market-form textarea:focus,.task-market-form select:focus,.task-market-apply input:focus,.task-market-apply textarea:focus{border-color:#5c9870;box-shadow:0 0 0 3px #5c987018}
+.task-market-form button,.task-market-apply button{min-height:42px;padding:0 16px;border:0;border-radius:9px;background:#20583b;color:#fff;font-size:11px;font-weight:900;cursor:pointer}
+.task-market-list-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.task-market-list-heading h2{margin-bottom:0}
+.task-market-list-heading>span{color:#7c8b81;font-size:10px}
+.task-market-list{display:grid;align-content:start;gap:12px}
+.task-market-card{padding:19px}
+.task-market-card-meta{display:flex;gap:8px;flex-wrap:wrap}
+.task-market-card-meta span{padding:5px 8px;border-radius:6px;background:#eff5f0;color:#54745d;font-size:8px;font-weight:900;text-transform:capitalize}
+.task-market-card h3{margin:12px 0 6px;font-size:16px;letter-spacing:-.03em}
+.task-market-card>p{margin:0;color:#7b8980;font-size:11px;line-height:1.7;white-space:pre-wrap}
+.task-market-card-footer{display:grid;gap:12px;margin-top:15px;padding-top:13px;border-top:1px solid #edf1ed}
+.task-market-card-footer>strong{font-size:11px;color:#24583a}
+.task-market-apply{display:grid;gap:8px}
+.task-market-apply button{justify-self:start}
+.task-market-empty{padding:30px}
+.task-market-empty strong{font-size:13px}
+.task-market-empty p{font-size:11px;color:#7b8980;line-height:1.7}
+@media(max-width:760px){.task-market-header{padding:18px 17px}.task-market-hero{align-items:stretch;flex-direction:column;margin:28px auto 20px;padding:0 17px}.task-market-hero-note{max-width:none}.task-market-layout{grid-template-columns:1fr;padding:0 17px}.task-market-post,.task-market-card{padding:17px}}
