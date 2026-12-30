@@ -74,7 +74,7 @@ export default function WorkspaceDashboard({ email, fullName, initialAccountType
         </div>
       </header>
 
-      <div className="workspace-main">
+      <nav className="workspace-app-nav" aria-label="Workspace navigation"><Link href="/dashboard" className="is-current"><Compass size={16}/> Home</Link><Link href="/services"><Wrench size={16}/> Services</Link><Link href="/requests"><ClipboardList size={16}/> Activity</Link><Link href="/inbox"><Users size={16}/> Inbox</Link><Link href="/dashboard"><UserRound size={16}/> Account</Link></nav>\n      <div className="workspace-main">
         <section className="workspace-welcome">
           <div>
             <div className="workspace-eyebrow"><Sparkles size={13}/> YOUR PERSONAL WORKSPACE</div>
