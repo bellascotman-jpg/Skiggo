@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, BriefcaseBusiness, CheckCircle2, ClipboardList, Store, Wrench, Truck, ShieldCheck, Wallet, Users, Camera, MapPin } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BriefcaseBusiness, ClipboardList, Store, Wrench, Truck, ShieldCheck, Users } from "lucide-react";
 import SkiggoBrand from "@/components/skiggo-brand";
 
 const opportunities = [
