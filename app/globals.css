@@ -628,3 +628,12 @@ a.marketplace-category-card:hover{transform:translateY(-3px);border-color:#bfd5c
 .provider-growth-footer{display:flex;justify-content:space-between;gap:16px;max-width:1180px;margin:auto;padding:23px 24px;color:#839087;font-size:9px}
 @media(max-width:760px){.provider-growth-header{padding:14px 17px}.provider-growth-header nav{display:none}.provider-growth-header .growth-header-cta{padding:10px 12px;font-size:10px}.provider-growth-hero{grid-template-columns:1fr;gap:25px;padding:45px 18px 38px}.provider-growth-hero h1{font-size:46px}.provider-growth-visual{min-height:0;padding:18px}.provider-growth-section{padding:40px 18px}.provider-opportunity-grid{grid-template-columns:1fr 1fr;gap:9px}.provider-opportunity{padding:15px}.provider-growth-steps{grid-template-columns:1fr 1fr}.provider-growth-trust{grid-template-columns:1fr;gap:10px;padding:20px}.provider-growth-final{align-items:flex-start;flex-direction:column;padding:24px}.provider-growth-final h2{font-size:26px}.provider-growth-footer{padding:18px;flex-direction:column}}
 @media(max-width:420px){.provider-opportunity-grid{grid-template-columns:1fr}.provider-growth-steps{grid-template-columns:1fr 1fr}}
+
+
+/* App-style workspace navigation inspired by the supplied mobile reference */
+.workspace-app-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-bottom:1px solid #e5ebe6;background:#fff}
+.workspace-app-nav a{display:inline-flex;align-items:center;gap:8px;padding:10px 17px;border-radius:9px;color:#718077;font-size:11px;font-weight:800}
+.workspace-app-nav a:hover,.workspace-app-nav a.is-current{background:#edf5ef;color:#20583b}
+.workspace-mobile-nav{display:none}
+.workspace-page{padding-bottom:0}
+@media(max-width:760px){.workspace-app-nav{display:none}.workspace-page{padding-bottom:76px}.workspace-mobile-nav{position:fixed;z-index:50;right:0;bottom:0;left:0;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 5px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #e0e8e1;background:#fff;box-shadow:0 -8px 28px #173d2d0c}.workspace-mobile-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;color:#829087;font-size:9px;font-weight:800}.workspace-mobile-nav a:first-child{color:#20583b}.workspace-mobile-nav a:focus-visible{outline:2px solid #3b8b5a;outline-offset:-2px}}
