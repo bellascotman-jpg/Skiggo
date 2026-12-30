@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowRight, ArrowUpRight, BriefcaseBusiness, Check, ChevronRight,
   ClipboardList, Compass, LoaderCircle, Plus, ShieldCheck, Sparkles,
-  UserRound, Wrench, MapPin, Package, CarFront, Utensils, ShoppingBasket,
+  UserRound, Users, Wrench, MapPin, Package, CarFront, Utensils, ShoppingBasket,
   Home, ClipboardCheck, Clock3, Search ,
 } from "lucide-react";
 import SignOutButton from "@/components/sign-out-button";
